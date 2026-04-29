@@ -1,0 +1,46 @@
+{% extends 'base_public.html' %}
+{% block title %}Wedding Films{% endblock %}
+{% block content %}
+<section class="page-banner">
+  <div class="container page-banner__grid">
+    <div class="page-intro">
+      <span class="section-kicker">Films & Highlights</span>
+      <h1>Cinematic wedding films crafted with atmosphere, emotional pacing, and editorial elegance.</h1>
+      <p class="section-subtitle">Explore highlight stories, teaser edits, and celebration films through a viewing experience that feels rich, immersive, and unmistakably refined.</p>
+    </div>
+    <div class="page-banner__stats">
+      <div class="stats-card"><strong data-countup="{{ videos|length }}">{{ videos|length }}</strong><span>Featured films</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--dark">
+  <div class="container">
+    <div class="showcase-grid showcase-grid--wide">
+      {% for item in videos %}
+        {% include 'public/components/film_card.html' with item=item image_url=item.thumbnail_link cta_label='Watch Details' %}
+      {% empty %}
+        <div class="empty-state empty-state--dark">
+          <h3>No featured films are available yet.</h3>
+          <p>More cinematic highlights will appear here as soon as they are published in the studio workspace.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--cream">
+  <div class="container">
+    <div class="cta-panel">
+      <div class="stack-sm">
+        <span class="section-kicker">Need A Film Like This?</span>
+        <h2>Ask about cinematic coverage, teaser reels, full edits, and premium event storytelling.</h2>
+      </div>
+      <div class="cta-panel__actions">
+        <a class="btn btn-primary" href="{% url 'studio:contact' %}">Start A Film Story</a>
+        <a class="btn btn-secondary" href="{% url 'studio:portfolio' %}">View Curated Moments</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

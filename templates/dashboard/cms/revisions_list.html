@@ -1,0 +1,61 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Website Builder</span>
+    <h1>Version history and rollback</h1>
+    <p class="subtle">Each page, menu, and global settings save records a snapshot so superadmin can restore a safe version when a publish or content update needs to be rolled back.</p>
+  </div>
+  <div class="toolbar">
+    <a class="btn btn-outline" href="{% url 'studio:cms_page_list' %}">Pages</a>
+    <a class="btn btn-outline" href="{% url 'studio:cms_menu_list' %}">Menus</a>
+    <a class="btn btn-primary" href="{% url 'studio:settings' %}">Global Settings</a>
+  </div>
+</div>
+
+<section class="card">
+  <div class="section-head">
+    <div>
+      <span class="card-kicker">Revision Log</span>
+      <h3>Rollback-ready snapshots</h3>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Label</th>
+          <th>Target</th>
+          <th>Record</th>
+          <th>Created By</th>
+          <th>Created At</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td><strong>{{ item.label|default:'Untitled Revision' }}</strong></td>
+            <td><span class="badge">{{ item.get_target_type_display }}</span></td>
+            <td>
+              {% if item.page %}{{ item.page.name }}{% elif item.menu %}{{ item.menu.name }}{% elif item.settings %}Website Settings{% else %}Unknown{% endif %}
+            </td>
+            <td>{{ item.created_by.display_name|default:item.created_by.username|default:'System' }}</td>
+            <td>{{ item.created_at }}</td>
+            <td class="actions">
+              <form method="post" action="{% url 'studio:cms_revision_restore' item.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-primary" type="submit">Restore</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6">No revisions have been recorded yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

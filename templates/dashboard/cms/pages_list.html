@@ -1,0 +1,162 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Website Builder</span>
+    <h1>Dynamic pages and sections</h1>
+    <p class="subtle">Create custom pages, manage system pages, and control publish visibility, preview states, and section layouts without touching code.</p>
+  </div>
+  <div class="toolbar">
+    <a class="btn btn-outline" href="{% url 'studio:cms_menu_list' %}">Menus</a>
+    <a class="btn btn-outline" href="{% url 'studio:cms_revision_list' %}">Revisions</a>
+    <a class="btn btn-primary" href="{% url 'studio:cms_page_create' %}">Create Page</a>
+  </div>
+</div>
+
+<section class="dashboard-section-card">
+  <div class="section-head">
+    <div>
+      <span class="card-kicker">Filters</span>
+      <h3>Search and workflow controls</h3>
+    </div>
+  </div>
+  <form method="get" class="dashboard-field-grid">
+    <div class="form-field">
+      <label for="builder-q">Search pages</label>
+      <div class="input-shell">
+        <input id="builder-q" class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Name, title, or slug" />
+      </div>
+    </div>
+    <div class="form-field">
+      <label for="builder-page-type">Page type</label>
+      <div class="input-shell">
+        <select id="builder-page-type" class="form-control" name="page_type">
+          <option value="">All page types</option>
+          <option value="system" {% if page_type == 'system' %}selected{% endif %}>System</option>
+          <option value="custom" {% if page_type == 'custom' %}selected{% endif %}>Custom</option>
+          <option value="global" {% if page_type == 'global' %}selected{% endif %}>Global</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-field">
+      <label for="builder-status">Status</label>
+      <div class="input-shell">
+        <select id="builder-status" class="form-control" name="status">
+          <option value="">All statuses</option>
+          <option value="draft" {% if status_filter == 'draft' %}selected{% endif %}>Draft</option>
+          <option value="preview" {% if status_filter == 'preview' %}selected{% endif %}>Preview</option>
+          <option value="published" {% if status_filter == 'published' %}selected{% endif %}>Published</option>
+          <option value="unpublished" {% if status_filter == 'unpublished' %}selected{% endif %}>Unpublished</option>
+          <option value="scheduled" {% if status_filter == 'scheduled' %}selected{% endif %}>Scheduled</option>
+        </select>
+      </div>
+    </div>
+    <div class="builder-inline-actions">
+      <button class="btn btn-primary" type="submit">Apply Filters</button>
+      <a class="btn btn-outline" href="{% url 'studio:cms_page_list' %}">Reset</a>
+    </div>
+  </form>
+</section>
+
+<div class="builder-stats">
+  <article class="stat-card">
+    <div>Total Pages</div>
+    <strong>{{ items|length }}</strong>
+    <span>System, custom, and reusable global page containers.</span>
+  </article>
+  <article class="stat-card">
+    <div>Workflow</div>
+    <strong>Draft to Live</strong>
+    <span>Use preview, publish, unpublish, show, hide, and schedule safely.</span>
+  </article>
+  <article class="stat-card">
+    <div>Builder Scope</div>
+    <strong>Full CMS</strong>
+    <span>Texts, banners, buttons, sections, and SEO metadata are editable here.</span>
+  </article>
+</div>
+
+<section class="card">
+  <div class="section-head">
+    <div>
+      <span class="card-kicker">Managed Pages</span>
+      <h3>Pages, status, and quick actions</h3>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Page</th>
+          <th>Type</th>
+          <th>Status</th>
+          <th>Sections</th>
+          <th>Visible</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>
+              <strong>{{ item.name }}</strong>
+              <div class="builder-muted">{{ item.slug }}</div>
+            </td>
+            <td><span class="badge">{{ item.get_page_type_display }}</span></td>
+            <td>
+              <span class="badge">{{ item.get_status_display }}</span>
+              {% if item.scheduled_for %}
+                <div class="builder-muted">{{ item.scheduled_for }}</div>
+              {% endif %}
+            </td>
+            <td>{{ item.sections.count }}</td>
+            <td>{% if item.is_active %}<span class="badge">Shown</span>{% else %}<span class="badge">Hidden</span>{% endif %}</td>
+            <td class="actions">
+              <a class="btn btn-sm btn-outline" href="{% url 'studio:cms_page_edit' item.pk %}">Edit</a>
+              {% if item.page_type != 'global' %}
+                <a class="btn btn-sm btn-outline" href="{{ item.get_absolute_url }}?preview=1" target="_blank" rel="noopener">Preview</a>
+              {% endif %}
+              <form method="post" action="{% url 'studio:cms_page_duplicate' item.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline" type="submit">Duplicate</button>
+              </form>
+              {% if item.status != 'published' %}
+                <form method="post" action="{% url 'studio:cms_page_action' item.pk 'publish' %}">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-primary" type="submit">Publish</button>
+                </form>
+              {% else %}
+                <form method="post" action="{% url 'studio:cms_page_action' item.pk 'unpublish' %}">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-outline" type="submit">Unpublish</button>
+                </form>
+              {% endif %}
+              {% if item.is_active %}
+                <form method="post" action="{% url 'studio:cms_page_action' item.pk 'hide' %}">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-outline" type="submit">Hide</button>
+                </form>
+              {% else %}
+                <form method="post" action="{% url 'studio:cms_page_action' item.pk 'show' %}">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-outline" type="submit">Show</button>
+                </form>
+              {% endif %}
+              {% if not item.system_key %}
+                <form method="post" action="{% url 'studio:cms_page_delete' item.pk %}">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6">No managed pages match the current filters.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base_public.html' %}
+{% block title %}Portfolio{% endblock %}
+{% block content %}
+<section class="page-banner">
+  <div class="container page-banner__grid">
+    <div class="page-intro">
+      <span class="section-kicker">Curated Moments</span>
+      <h1>An editorial gallery experience composed to feel immersive, artful, and unmistakably premium.</h1>
+      <p class="section-subtitle">Browse wedding stories with elegant filtering, cinematic pacing, and a gallery rhythm designed to feel collected rather than templated.</p>
+    </div>
+    <div class="page-banner__stats">
+      <div class="stats-card"><strong data-countup="{{ gallery_items|length }}">{{ gallery_items|length }}</strong><span>Stories shown</span></div>
+      <div class="stats-card"><strong>{{ active_category|title }}</strong><span>Active category</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <form method="get" class="portfolio-filter-bar" aria-label="Portfolio category filter">
+      <div class="portfolio-filter-field">
+        <label class="portfolio-filter-label" for="portfolio-category">Choose a celebration type</label>
+        <select id="portfolio-category" name="category" class="form-select portfolio-filter-select">
+          <option value="all" {% if active_category == 'all' %}selected{% endif %}>All</option>
+          <option value="wedding" {% if active_category == 'wedding' %}selected{% endif %}>Wedding</option>
+          <option value="pre-wedding" {% if active_category == 'pre-wedding' %}selected{% endif %}>Pre-Wedding</option>
+          <option value="reception" {% if active_category == 'reception' %}selected{% endif %}>Reception</option>
+          <option value="engagement" {% if active_category == 'engagement' %}selected{% endif %}>Engagement</option>
+          <option value="event" {% if active_category == 'event' %}selected{% endif %}>Event</option>
+          <option value="cinematic-film" {% if active_category == 'cinematic-film' %}selected{% endif %}>Cinematic Film</option>
+        </select>
+      </div>
+      <button class="btn btn-primary portfolio-filter-button" type="submit">Refine The View</button>
+    </form>
+
+    <div class="showcase-grid showcase-grid--portfolio">
+      {% for item in gallery_items %}
+        {% include 'public/components/gallery_card.html' with item=item image_url=item.media_link %}
+      {% empty %}
+        <div class="empty-state">
+          <h3>No highlights matched this category.</h3>
+          <p>Try another filter to explore more celebrations and featured event stories.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--cream">
+  <div class="container">
+    <div class="cta-panel">
+      <div class="stack-sm">
+        <span class="section-kicker">Love This Style?</span>
+        <h2>Use the contact page to ask about matching this atmosphere for your own wedding or event.</h2>
+      </div>
+      <div class="cta-panel__actions">
+        <a class="btn btn-primary" href="{% url 'studio:contact' %}">Reserve Your Date</a>
+        <a class="btn btn-secondary" href="{% url 'studio:packages' %}">Compare Collections</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

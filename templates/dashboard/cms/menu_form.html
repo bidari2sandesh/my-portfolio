@@ -1,0 +1,269 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Website Builder</span>
+    <h1>{{ title }}</h1>
+    <p class="subtle">Build navigation for the website header, footer, or utility bar. Drag item cards to reorder them and connect links to managed pages, named routes, or external URLs.</p>
+  </div>
+  <div class="toolbar">
+    <a class="btn btn-outline" href="{% url 'studio:cms_menu_list' %}">All Menus</a>
+    <a class="btn btn-outline" href="{% url 'studio:cms_page_list' %}">Pages</a>
+    <a class="btn btn-outline" href="{% url 'studio:cms_revision_list' %}">Revisions</a>
+  </div>
+</div>
+
+<form method="post" class="builder-shell">
+  {% csrf_token %}
+  {% for hidden in form.hidden_fields %}
+    {{ hidden }}
+  {% endfor %}
+  {{ formset.management_form }}
+
+  {% if form.non_field_errors %}
+    <div class="flash">{{ form.non_field_errors|join:', ' }}</div>
+  {% endif %}
+  {% if formset.non_form_errors %}
+    <div class="flash">{{ formset.non_form_errors|join:', ' }}</div>
+  {% endif %}
+
+  <div class="builder-grid">
+    <section class="dashboard-section-card builder-panel">
+      <div class="section-head">
+        <div>
+          <span class="card-kicker">Menu Settings</span>
+          <h3>Name, location, and activation</h3>
+        </div>
+      </div>
+      <div class="dashboard-field-grid">
+        {% for field in form.visible_fields %}
+          {% include 'public/components/form_field.html' with field=field password_toggle=True %}
+        {% endfor %}
+      </div>
+      <div class="builder-note">
+        <strong>Tip:</strong>
+        Link the menu to header, footer, or utility from Global Settings when you want a specific menu assigned to a specific site area.
+      </div>
+    </section>
+
+    <section class="dashboard-section-card builder-panel">
+      <div class="section-head">
+        <div>
+          <span class="card-kicker">Menu Items</span>
+          <h3>Nested links and destinations</h3>
+        </div>
+        <button class="btn btn-outline" type="button" data-builder-add="items">Add Menu Item</button>
+      </div>
+
+      <div class="builder-list" data-builder-list="items">
+        {% for item_form in formset.forms %}
+          <article class="builder-item" data-builder-item draggable="true">
+            {% for hidden in item_form.hidden_fields %}
+              {{ hidden }}
+            {% endfor %}
+            <div class="builder-delete-control">
+              {% for field in item_form.visible_fields %}
+                {% if field.name == 'DELETE' %}{{ field }}{% endif %}
+              {% endfor %}
+            </div>
+            <div class="builder-item__head">
+              <div class="builder-item__title">
+                <button class="builder-item__handle" type="button" aria-label="Drag menu item">&#9776;</button>
+                <div>
+                  <strong>{{ item_form.instance.label|default:'New Menu Item' }}</strong>
+                  <span>Parent items create dropdown groups. Leave parent empty for top-level links.</span>
+                </div>
+              </div>
+              <div class="builder-inline-actions">
+                <button class="btn btn-sm btn-outline" type="button" data-builder-duplicate>Duplicate</button>
+                <button class="btn btn-sm btn-outline" type="button" data-builder-remove>Remove</button>
+              </div>
+            </div>
+            <div class="builder-item__body dashboard-field-grid">
+              {% for field in item_form.visible_fields %}
+                {% if field.name != 'DELETE' %}
+                  {% include 'public/components/form_field.html' with field=field password_toggle=True %}
+                {% endif %}
+              {% endfor %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      <template id="items-empty-form">
+        <article class="builder-item" data-builder-item draggable="true">
+          {% for hidden in formset.empty_form.hidden_fields %}
+            {{ hidden }}
+          {% endfor %}
+          <div class="builder-delete-control">
+            {% for field in formset.empty_form.visible_fields %}
+              {% if field.name == 'DELETE' %}{{ field }}{% endif %}
+            {% endfor %}
+          </div>
+          <div class="builder-item__head">
+            <div class="builder-item__title">
+              <button class="builder-item__handle" type="button" aria-label="Drag menu item">&#9776;</button>
+              <div>
+                <strong>New Menu Item</strong>
+                <span>Choose the destination, set sort order, and optionally make it a child item.</span>
+              </div>
+            </div>
+            <div class="builder-inline-actions">
+              <button class="btn btn-sm btn-outline" type="button" data-builder-duplicate>Duplicate</button>
+              <button class="btn btn-sm btn-outline" type="button" data-builder-remove>Remove</button>
+            </div>
+          </div>
+          <div class="builder-item__body dashboard-field-grid">
+            {% for field in formset.empty_form.visible_fields %}
+              {% if field.name != 'DELETE' %}
+                {% include 'public/components/form_field.html' with field=field password_toggle=True %}
+              {% endif %}
+            {% endfor %}
+          </div>
+        </article>
+      </template>
+    </section>
+  </div>
+
+  <div class="dashboard-sticky-actions builder-sticky">
+    <button class="btn btn-primary" type="submit">Save Menu</button>
+    <a class="btn btn-outline" href="{% url 'studio:cms_menu_list' %}">Back to Menus</a>
+  </div>
+</form>
+
+<datalist id="builder-icon-options">
+  <option value="home"></option>
+  <option value="camera"></option>
+  <option value="heart"></option>
+  <option value="sparkles"></option>
+  <option value="mail"></option>
+  <option value="phone"></option>
+  <option value="gift"></option>
+  <option value="image"></option>
+  <option value="star"></option>
+  <option value="camera"></option>
+  <option value="users"></option>
+</datalist>
+{% endblock %}
+{% block extra_js %}
+  {{ block.super }}
+  <script>
+    (function () {
+      const list = document.querySelector('[data-builder-list="items"]');
+      const addButton = document.querySelector('[data-builder-add="items"]');
+      const totalForms = document.getElementById('id_items-TOTAL_FORMS');
+      const template = document.getElementById('items-empty-form');
+
+      if (!list || !addButton || !totalForms || !template) {
+        return;
+      }
+
+      const syncSortOrder = () => {
+        Array.from(list.querySelectorAll('[data-builder-item]'))
+          .filter((item) => !item.classList.contains('is-deleting'))
+          .forEach((item, index) => {
+            const sortInput = item.querySelector('input[name$="-sort_order"]');
+            if (sortInput && !sortInput.value) {
+              sortInput.value = (index + 1) * 10;
+            }
+          });
+      };
+
+      const buildItem = (sourceItem = null) => {
+        const index = Number(totalForms.value);
+        const html = template.innerHTML.replace(/__prefix__/g, index);
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = html.trim();
+        const item = wrapper.firstElementChild;
+
+        if (sourceItem) {
+          sourceItem.querySelectorAll('input[name], select[name], textarea[name]').forEach((sourceField) => {
+            const match = sourceField.name.match(/^items-\d+-(.+)$/);
+            if (!match || ['id', 'DELETE'].includes(match[1]) || sourceField.type === 'file') {
+              return;
+            }
+            const targetField = item.querySelector(`[name="items-${index}-${match[1]}"]`);
+            if (!targetField) {
+              return;
+            }
+            if (sourceField.type === 'checkbox') {
+              targetField.checked = sourceField.checked;
+            } else {
+              targetField.value = sourceField.value;
+            }
+          });
+        }
+
+        list.appendChild(item);
+        totalForms.value = index + 1;
+        bindRemove(item);
+        bindDuplicate(item);
+        bindDrag(item);
+        syncSortOrder();
+        return item;
+      };
+
+      const bindRemove = (item) => {
+        const removeButton = item.querySelector('[data-builder-remove]');
+        const deleteInput = item.querySelector('input[name$="-DELETE"]');
+        if (!removeButton || !deleteInput) {
+          return;
+        }
+        removeButton.addEventListener('click', () => {
+          deleteInput.checked = true;
+          item.classList.add('is-deleting');
+          item.hidden = true;
+          syncSortOrder();
+        });
+      };
+
+      const bindDrag = (item) => {
+        item.addEventListener('dragstart', () => item.classList.add('is-dragging'));
+        item.addEventListener('dragend', () => {
+          item.classList.remove('is-dragging');
+          syncSortOrder();
+        });
+      };
+
+      const bindDuplicate = (item) => {
+        const duplicateButton = item.querySelector('[data-builder-duplicate]');
+        if (!duplicateButton) {
+          return;
+        }
+        duplicateButton.addEventListener('click', () => {
+          buildItem(item);
+        });
+      };
+
+      list.addEventListener('dragover', (event) => {
+        event.preventDefault();
+        const dragging = list.querySelector('.is-dragging');
+        if (!dragging) {
+          return;
+        }
+        const siblings = Array.from(list.querySelectorAll('[data-builder-item]:not(.is-dragging):not(.is-deleting)'));
+        const nextSibling = siblings.find((sibling) => {
+          const rect = sibling.getBoundingClientRect();
+          return event.clientY <= rect.top + rect.height / 2;
+        });
+        if (nextSibling) {
+          list.insertBefore(dragging, nextSibling);
+        } else {
+          list.appendChild(dragging);
+        }
+      });
+
+      Array.from(list.querySelectorAll('[data-builder-item]')).forEach((item) => {
+        bindRemove(item);
+        bindDuplicate(item);
+        bindDrag(item);
+      });
+
+      addButton.addEventListener('click', () => {
+        buildItem();
+      });
+
+      syncSortOrder();
+    })();
+  </script>
+{% endblock %}

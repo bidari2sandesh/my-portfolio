@@ -1,0 +1,42 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Notifications</span>
+    <h1>Studio updates and wedding workflow alerts</h1>
+    <p class="subtle">Review recent bookings, gallery activity, payment follow-ups, delivery queue changes, and manual admin notices in one place.</p>
+  </div>
+  <div class="toolbar">
+    <span class="badge badge-soft">{{ notification_feed|length }} visible update{{ notification_feed|length|pluralize }}</span>
+  </div>
+</div>
+
+<section class="notification-center">
+  <div class="section-head">
+    <div>
+      <span class="card-kicker">Live Feed</span>
+      <h3>Latest studio notifications</h3>
+    </div>
+  </div>
+
+  <div class="notification-center__list">
+    {% for item in notification_feed %}
+      <a class="dashboard-notify__item {% if item.is_read %}is-read{% else %}is-unread{% endif %} notification-center__item" href="{{ item.url }}">
+        <span class="dashboard-notify__item-avatar dashboard-notify__item-avatar--{{ item.type }}" aria-hidden="true">
+          {{ item.type_label|slice:":1" }}
+        </span>
+        <span class="dashboard-notify__item-body">
+          <span class="dashboard-notify__item-head">
+            <span class="dashboard-notify__item-title">{{ item.title }}</span>
+            <span class="dashboard-notify__item-time">{{ item.time }}</span>
+          </span>
+          <span class="dashboard-notify__item-message">{{ item.message }}</span>
+          <span class="dashboard-notify__item-label">{{ item.type_label }}</span>
+        </span>
+      </a>
+    {% empty %}
+      <div class="empty-state">No new notifications &#10024;</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

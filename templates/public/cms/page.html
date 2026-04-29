@@ -1,0 +1,73 @@
+{% extends 'base_public.html' %}
+{% block title %}{{ cms_page.meta_title|default:cms_page.title }}{% endblock %}
+{% block extra_css %}
+  {{ block.super }}
+  {% if cms_page.custom_css %}
+    <style>{{ cms_page.custom_css|safe }}</style>
+  {% endif %}
+{% endblock %}
+{% block content %}
+{% if cms_preview_mode %}
+  <section class="section">
+    <div class="container">
+      <div class="flash">Preview mode is active. You are viewing draft or scheduled wedding site content that is not yet public.</div>
+    </div>
+  </section>
+{% endif %}
+
+{% if cms_page.show_banner %}
+  <section class="page-banner">
+    <div class="container page-banner__grid">
+      <div class="page-intro">
+        {% if cms_page.page_type == 'global' %}
+          <span class="section-kicker">Studio Highlight</span>
+        {% else %}
+          <span class="section-kicker">{{ cms_page.name }}</span>
+        {% endif %}
+        <h1>{{ cms_page.resolved_banner_title|default:cms_page.title }}</h1>
+        {% if cms_page.resolved_banner_subtitle %}
+          <p class="section-subtitle">{{ cms_page.resolved_banner_subtitle }}</p>
+        {% endif %}
+      </div>
+      {% if cms_page.banner_media %}
+        <div class="page-banner__media">
+          <img src="{{ cms_page.banner_media }}" alt="{{ cms_page.title }}">
+        </div>
+      {% else %}
+        <div class="page-banner__stats">
+          {% if gallery_items %}<div class="stats-card"><strong data-countup="{{ gallery_items|length }}">{{ gallery_items|length }}</strong><span>Stories</span></div>{% endif %}
+          {% if packages %}<div class="stats-card"><strong data-countup="{{ packages|length }}">{{ packages|length }}</strong><span>Collections</span></div>{% endif %}
+          {% if services %}<div class="stats-card"><strong data-countup="{{ services|length }}">{{ services|length }}</strong><span>Services</span></div>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}
+
+{% for section in cms_global_promo_sections %}
+  {% include 'public/cms/section.html' with section=section %}
+{% endfor %}
+
+{% for section in cms_sections %}
+  {% include 'public/cms/section.html' with section=section %}
+{% empty %}
+  <section class="section">
+    <div class="container">
+      <div class="empty-state">
+        <h3>No sections are published for this page yet.</h3>
+        <p>Use the Website Builder in the studio dashboard to add, reorder, preview, and publish content safely.</p>
+      </div>
+    </div>
+  </section>
+{% endfor %}
+
+{% for section in cms_global_cta_sections %}
+  {% include 'public/cms/section.html' with section=section %}
+{% endfor %}
+{% endblock %}
+{% block extra_js %}
+  {{ block.super }}
+  {% if cms_page.custom_js %}
+    <script>{{ cms_page.custom_js|safe }}</script>
+  {% endif %}
+{% endblock %}

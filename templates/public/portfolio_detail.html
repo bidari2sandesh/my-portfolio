@@ -1,0 +1,218 @@
+{% extends 'base_public.html' %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<section class="section project-detail">
+  <div class="container">
+    <div class="project-detail__layout">
+      <div class="product-gallery project-gallery" data-product-gallery>
+        <div class="product-gallery__thumbs">
+          {% for asset in item.gallery_assets %}
+            <button
+              class="product-gallery__thumb{% if forloop.first %} is-active{% endif %}"
+              type="button"
+              data-product-thumb
+              data-image-src="{{ asset.preview_url }}"
+              data-image-full="{{ asset.source_url }}"
+              data-image-alt="{{ asset.title|default:item.title }}"
+              aria-label="Preview {{ asset.title|default:item.title }}"
+            >
+              {% if asset.preview_url %}
+                <img src="{{ asset.preview_url }}" alt="{{ asset.title|default:item.title }}">
+              {% endif %}
+            </button>
+          {% empty %}
+            <div class="product-gallery__thumb product-gallery__thumb--empty">No preview</div>
+          {% endfor %}
+        </div>
+
+        <div class="product-gallery__stage">
+          <a class="product-gallery__main" href="{% if item.cover_asset %}{{ item.cover_asset.source_url }}{% endif %}" target="_blank" rel="noopener" data-product-main-link>
+            {% if item.cover_asset and item.cover_asset.preview_url %}
+              <img src="{{ item.cover_asset.preview_url }}" alt="{{ item.title }}" data-product-main-image>
+            {% else %}
+              <div class="product-gallery__placeholder" data-product-main-image>No visual available</div>
+            {% endif %}
+          </a>
+          <div class="project-gallery__overlay">
+            <span class="badge badge-soft">{{ item.get_category_display }}</span>
+            {% if item.asset_count %}<span class="badge">{{ item.asset_count }} image{{ item.asset_count|pluralize }}</span>{% endif %}
+            {% if item.project_date %}<span class="badge">{{ item.project_date|date:"F j, Y" }}</span>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="project-summary">
+        <div class="project-summary__intro">
+          <span class="section-kicker">Wedding project</span>
+          <h1>{{ item.title }}</h1>
+          <p class="section-subtitle">{{ item.description|default:'A beautifully documented celebration presented with editorial pacing, rich storytelling, and a refined viewing experience.' }}</p>
+        </div>
+
+        <div class="project-summary__meta">
+          <div class="project-summary__meta-item">
+            <span>Event</span>
+            <strong>{% if item.event %}{{ item.event.client_name }}{% else %}Private celebration{% endif %}</strong>
+          </div>
+          <div class="project-summary__meta-item">
+            <span>Location</span>
+            <strong>{% if item.event and item.event.location %}{{ item.event.location }}{% else %}Destination available on request{% endif %}</strong>
+          </div>
+          <div class="project-summary__meta-item">
+            <span>Date</span>
+            <strong>
+              {% if item.project_date %}
+                {{ item.project_date|date:"F j, Y" }}
+              {% elif item.event and item.event.event_date %}
+                {{ item.event.event_date|date:"F j, Y" }}
+              {% else %}
+                By appointment
+              {% endif %}
+            </strong>
+          </div>
+          <div class="project-summary__meta-item">
+            <span>Collection</span>
+            <strong>{{ item.get_category_display }}</strong>
+          </div>
+        </div>
+
+        <div class="project-summary__panel">
+          <span class="card-kicker">Included experience</span>
+          <ul class="feature-list">
+            <li>Editorial guidance and calm event-day coverage</li>
+            <li>Professionally curated gallery delivery</li>
+            <li>Private client access for viewing and downloads</li>
+            <li>Optional highlight film and album planning support</li>
+          </ul>
+        </div>
+
+        <div class="project-summary__actions">
+          <a class="btn btn-primary" href="{% url 'studio:contact' %}">Book Now</a>
+          <a class="btn btn-secondary" href="{% url 'studio:contact' %}">Contact Us</a>
+          {% if item.cover_asset %}
+            <a class="btn btn-outline" href="{{ item.cover_asset.source_url }}" target="_blank" rel="noopener">View Full Gallery</a>
+          {% endif %}
+          {% if related_film %}
+            <a class="btn btn-outline" href="{% url 'studio:film_detail' related_film.pk %}">Watch Highlight Film</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="product-tabs project-tabs" data-tab-group>
+      <div class="product-tabs__nav">
+        <button class="product-tabs__trigger is-active" type="button" data-tab-trigger="details">Details</button>
+        <button class="product-tabs__trigger" type="button" data-tab-trigger="gallery">Gallery</button>
+        <button class="product-tabs__trigger" type="button" data-tab-trigger="film">Film</button>
+        <button class="product-tabs__trigger" type="button" data-tab-trigger="includes">Package Includes</button>
+        <button class="product-tabs__trigger" type="button" data-tab-trigger="reviews">Reviews</button>
+      </div>
+
+      <div class="product-tabs__panel is-active" data-tab-panel="details">
+        <div class="product-tabs__grid">
+          <article class="product-tabs__card">
+            <h3>The Story</h3>
+            <p>{{ item.description|default:'This wedding story is presented with a premium editorial rhythm so couples can quickly understand the mood, visual direction, and scope of coverage.' }}</p>
+          </article>
+          <article class="product-tabs__card">
+            <h3>Project Snapshot</h3>
+            <ul class="feature-list">
+              <li>Category: {{ item.get_category_display }}</li>
+              <li>Visible gallery assets: {{ item.asset_count|default:'0' }}</li>
+              {% if item.event %}<li>Linked booking: {{ item.event.client_name }}</li>{% endif %}
+              {% if item.event and item.event.location %}<li>Location: {{ item.event.location }}</li>{% endif %}
+            </ul>
+          </article>
+        </div>
+      </div>
+
+      <div class="product-tabs__panel" data-tab-panel="gallery">
+        <div class="project-gallery-grid">
+          {% for asset in item.gallery_assets %}
+            {% if asset.preview_url %}
+              <button class="project-gallery-grid__item" type="button" data-lightbox-src="{{ asset.preview_url }}" data-lightbox-alt="{{ asset.title|default:item.title }}">
+                <img src="{{ asset.preview_url }}" alt="{{ asset.title|default:item.title }}">
+              </button>
+            {% endif %}
+          {% empty %}
+            <div class="empty-state">Gallery previews will appear here once images are added.</div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="product-tabs__panel" data-tab-panel="film">
+        {% if related_film %}
+          <div class="product-tabs__grid">
+            <article class="product-tabs__card product-tabs__card--media">
+              {% if related_film.thumbnail_link %}
+                <img src="{{ related_film.thumbnail_link }}" alt="{{ related_film.title }}">
+              {% endif %}
+            </article>
+            <article class="product-tabs__card">
+              <h3>{{ related_film.title }}</h3>
+              <p>{{ related_film.description|default:'A cinematic highlight crafted to complement the still photography collection and preserve the emotional pacing of the day.' }}</p>
+              <a class="btn btn-primary btn-sm" href="{% url 'studio:film_detail' related_film.pk %}">Watch Highlight Film</a>
+            </article>
+          </div>
+        {% else %}
+          <div class="empty-state">A highlight film can be linked to this project when available.</div>
+        {% endif %}
+      </div>
+
+      <div class="product-tabs__panel" data-tab-panel="includes">
+        <div class="product-tabs__grid">
+          {% for package in recommended_packages %}
+            <article class="product-tabs__card">
+              <span class="card-kicker">Recommended package</span>
+              <h3>{{ package.name }}</h3>
+              <ul class="feature-list">
+                {% for feature in package.feature_list|slice:":4" %}
+                  <li>{{ feature }}</li>
+                {% endfor %}
+              </ul>
+              {% if package.price %}<p class="metric-copy">Starting at {{ package.price }}</p>{% endif %}
+            </article>
+          {% empty %}
+            <div class="empty-state">Recommended collections will appear here once packages are published.</div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="product-tabs__panel" data-tab-panel="reviews">
+        <div class="testimonial-grid testimonial-grid--compact">
+          {% for testimonial in testimonials %}
+            {% include 'public/components/testimonial_card.html' with item=testimonial %}
+          {% empty %}
+            <div class="empty-state">Testimonials will appear here once client feedback is published.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if related_items %}
+  <section class="section section--cream">
+    <div class="container">
+      {% include 'public/components/section_header.html' with kicker='Related Stories' title='Continue exploring celebrations with a similar atmosphere.' subtitle='Discover more weddings, engagement sessions, and editorial moments curated in the same polished rhythm.' action_url='/portfolio/' action_label='View All Stories' action_class='btn-secondary' %}
+      <div class="showcase-grid showcase-grid--detail">
+        {% for related in related_items %}
+          {% include 'public/components/gallery_card.html' with item=related image_url=related.media_link %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+{% if recommended_packages %}
+  <section class="section">
+    <div class="container">
+      {% include 'public/components/section_header.html' with kicker='Recommended Collections' title='Collections that pair beautifully with this visual direction.' subtitle='Use these packages as a starting point for planning your own wedding story or highlight film.' action_url='/packages/' action_label='Compare Packages' action_class='btn-primary' %}
+      <div class="package-grid">
+        {% for item in recommended_packages %}
+          {% include 'public/components/package_card.html' with item=item %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

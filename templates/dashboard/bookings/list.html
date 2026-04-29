@@ -1,0 +1,36 @@
+{% extends 'base_dashboard.html' %}
+{% load studio_tags %}
+{% block dashboard_content %}
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Bookings</span>
+    <h1>Wedding booking pipeline</h1>
+    <p class="subtle">Review event requests, statuses, assigned staff, and connected delivery workspaces from one elegant table.</p>
+  </div>
+  <div class="toolbar">
+    <span class="badge badge-soft">{{ items|length }} visible record{{ items|length|pluralize }}</span>
+  </div>
+</div>
+<form method="get" class="search-row">
+  <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search bookings" />
+  <select name="status"><option value="">Status</option>{% for v,l in status_choices %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select name="event_type"><option value="">Event Type</option>{% for v,l in event_choices %}<option value="{{ v }}" {% if request.GET.event_type == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <input type="date" name="date" value="{{ request.GET.date }}" />
+  <button type="submit" class="btn btn-primary">Filter</button>
+  <a class="btn btn-outline" href="{% url 'studio:booking_list' %}">Reset</a>
+</form>
+<section class="card">
+  <div class="section-head">
+    <div>
+      <span class="card-kicker">Booking Records</span>
+      <h3>Current wedding requests</h3>
+    </div>
+  </div>
+  <div class="table-wrap">
+  <table><thead><tr><th>Client</th><th>Event</th><th>Date</th><th>Status</th><th>Assigned</th><th>Actions</th></tr></thead><tbody>
+  {% for item in items %}
+  <tr><td>{{ item.client_name }}<br><small>{{ item.email }}</small></td><td>{{ item.get_event_type_display }}</td><td>{{ item.event_date }}</td><td><span class="badge">{{ item.get_status_display }}</span></td><td>{{ item.assigned_staff|default:'-' }}</td><td class="actions">{% if user|can_write:'bookings' %}<a class="btn btn-sm btn-outline" href="{% url 'studio:booking_edit' item.id %}">Update</a>{% endif %}{% if user|can_access:'face_delivery' %}<a class="btn btn-sm btn-primary" href="{% url 'face_delivery:event_detail' item.id %}">AI Delivery</a>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="6">No bookings found.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

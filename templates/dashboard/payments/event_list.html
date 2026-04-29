@@ -1,0 +1,91 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+{% load payment_tags %}
+{% block title %}Event Finances{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/payments.css' %}" />{% endblock %}
+{% block dashboard_content %}
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Event Finance</span>
+    <h1>Event Payment Snapshots</h1>
+    <p class="subtle">Open any event to manage client collections, staff payouts, expenses, rentals, and profit view.</p>
+  </div>
+  <div class="toolbar">
+    <a class="btn" href="{% url 'payments:dashboard' %}">Back To Dashboard</a>
+    <a class="btn" href="{% url 'payments:reports' %}">Reports</a>
+  </div>
+</div>
+
+<div class="mini-stat-grid mini-stat-grid-spaced">
+  <div class="mini-stat"><span class="metric-label">Receivable</span><strong>{{ total_client_receivable|money }}</strong></div>
+  <div class="mini-stat"><span class="metric-label">Collected</span><strong>{{ total_received_from_clients|money }}</strong></div>
+  <div class="mini-stat"><span class="metric-label">Outgoing</span><strong>{{ total_staff_payable|money }}</strong></div>
+  <div class="mini-stat"><span class="metric-label">Profit Estimate</span><strong>{{ total_profit_estimate|money }}</strong></div>
+</div>
+
+<section class="section-card filters-panel">
+  <form method="get" class="filters-grid">
+    <div class="span-2">
+      <label for="{{ filter_form.query.id_for_label }}">Search</label>
+      {{ filter_form.query }}
+    </div>
+    <div>
+      <label for="{{ filter_form.event.id_for_label }}">Event</label>
+      {{ filter_form.event }}
+    </div>
+    <div>
+      <label for="{{ filter_form.payment_status.id_for_label }}">Status</label>
+      {{ filter_form.payment_status }}
+    </div>
+    <div>
+      <label for="{{ filter_form.date_from.id_for_label }}">From</label>
+      {{ filter_form.date_from }}
+    </div>
+    <div>
+      <label for="{{ filter_form.date_to.id_for_label }}">To</label>
+      {{ filter_form.date_to }}
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" type="submit">Apply</button>
+      <a class="btn" href="{% url 'payments:event_list' %}">Reset</a>
+    </div>
+  </form>
+</section>
+
+<section class="section-card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Event</th>
+          <th>Package</th>
+          <th>Payable</th>
+          <th>Received</th>
+          <th>Due</th>
+          <th>Profit</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>{{ item.client_name }}<br><small>{{ item.event.phone }}</small></td>
+            <td>{{ item.event.get_event_type_display }}<br><small>{{ item.event.event_date }} / {{ item.event.location }}</small></td>
+            <td>{{ item.package_amount|money }}</td>
+            <td>{{ item.final_payable_amount|money }}</td>
+            <td>{{ item.total_received|money }}</td>
+            <td>{{ item.remaining_due|money }}</td>
+            <td>{{ item.estimated_profit|money }}</td>
+            <td><span class="badge {{ item.payment_status|status_class }}">{{ item.get_payment_status_display }}</span></td>
+            <td class="actions"><a class="btn btn-sm" href="{% url 'payments:event_detail' item.event_id %}">Open</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="9">No events matched these filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

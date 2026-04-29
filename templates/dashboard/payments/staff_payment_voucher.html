@@ -1,0 +1,62 @@
+{% load static %}
+{% load payment_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Payment Voucher</title>
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/payments.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/brand_theme.css' %}" />
+  {% include 'includes/theme_tokens.html' %}
+</head>
+<body class="print-page">
+  <div class="print-actions">
+    <a class="btn" href="{% url 'payments:event_detail' payment.assignment.event_id %}">Back To Event</a>
+    <button class="btn btn-primary" type="button" data-print-action>Print Voucher</button>
+  </div>
+  <div class="print-shell">
+    <div class="print-header">
+      <div class="print-brand">
+        {% if site_settings and site_settings.logo_display_url %}
+          <img src="{{ site_settings.logo_display_url }}" alt="{{ site_settings.website_name }}" />
+        {% endif %}
+        <h1 class="print-title">Payout Voucher</h1>
+        <div class="print-meta">{{ site_settings.website_name|default:'Wedding Studio' }}</div>
+      </div>
+      <div class="print-meta">
+        Voucher Date: {{ payment.payment_date }}<br />
+        Voucher Ref: {{ payment.reference_number|default:'N/A' }}
+      </div>
+    </div>
+
+    <div class="print-grid">
+      <div class="print-card">
+        <h3>Payee Details</h3>
+        <p><strong>Name:</strong> {{ payment.assignment.payee_name }}</p>
+        <p><strong>Role:</strong> {{ payment.assignment.get_role_display }}</p>
+        <p><strong>Contact:</strong> {{ payment.assignment.freelancer_contact|default:payment.assignment.staff_member.email|default:'-' }}</p>
+        <p><strong>Client/Event:</strong> {{ payment.assignment.event.client_name }} / {{ payment.assignment.event.get_event_type_display }}</p>
+      </div>
+      <div class="print-card">
+        <h3>Payment Details</h3>
+        <p><strong>Amount Paid:</strong> {{ payment.amount|money }}</p>
+        <p><strong>Method:</strong> {{ payment.get_payment_method_display }}</p>
+        <p><strong>Paid By:</strong> {{ payment.paid_by.display_name|default:'-' }}</p>
+        <p><strong>Reference ID:</strong> {{ payment.reference_number|default:'N/A' }}</p>
+      </div>
+    </div>
+
+    <div class="print-card print-card-spaced">
+      <h3>Assignment Snapshot</h3>
+      <p><strong>Agreed Amount:</strong> {{ payment.assignment.agreed_amount|money }}</p>
+      <p><strong>Total Paid To Date:</strong> {{ payment.assignment.total_paid|money }}</p>
+      <p><strong>Remaining Due:</strong> {{ payment.assignment.remaining_due|money }}</p>
+      {% if payment.note %}<p><strong>Note:</strong> {{ payment.note }}</p>{% endif %}
+    </div>
+  </div>
+
+  <script src="{% static 'js/animations.js' %}"></script>
+</body>
+</html>

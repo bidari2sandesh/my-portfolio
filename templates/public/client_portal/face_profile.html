@@ -1,0 +1,91 @@
+{% extends 'base_public.html' %}
+{% load static %}
+{% block title %}Face Registration{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/face_delivery.css' %}" />
+<link rel="stylesheet" href="{% static 'css/client_portal.css' %}" />
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/face_delivery.js' %}"></script>
+{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container portal-shell">
+    <div class="portal-hero">
+      <div class="page-intro">
+        <span class="portal-kicker">Face Registration</span>
+        <h1 class="section-title">Register your face once</h1>
+        <p class="section-subtitle">Use a clear front-facing selfie with only one face. You can update it later whenever you want.</p>
+      </div>
+      <div class="portal-actions">
+        <a class="btn btn-outline" href="{% url 'face_delivery:client_dashboard' %}">Back To Dashboard</a>
+      </div>
+    </div>
+
+    <div class="portal-grid">
+      <section class="portal-card">
+        <span class="card-kicker">Current Profile</span>
+        <h3>Current Face Profile</h3>
+        {% if face_profile and face_profile.face_image %}
+          <div class="portal-face-row">
+            <img class="portal-face-preview" src="{{ face_profile.preview_url }}" alt="Registered face" />
+            <div>
+              <div class="portal-pill-row">
+                <span class="portal-pill portal-pill-success">Verified</span>
+                <span class="portal-pill">{{ face_profile.get_capture_method_display }}</span>
+              </div>
+              <p class="portal-subtle">Updated {{ face_profile.updated_at }}</p>
+            </div>
+          </div>
+        {% else %}
+          <div class="portal-empty">No registered face yet. Add one below to enable one-click event matching.</div>
+        {% endif %}
+      </section>
+
+      <section class="portal-card">
+        <span class="card-kicker">Guidelines</span>
+        <h3>Selfie Guidelines</h3>
+        <ol class="delivery-instructions">
+          <li>Face the camera directly in good light.</li>
+          <li>Use only one person in the frame.</li>
+          <li>Avoid sunglasses, heavy blur, or very small faces.</li>
+          <li>Use a fresh image if your appearance has changed significantly.</li>
+        </ol>
+      </section>
+    </div>
+
+    <section class="portal-card">
+      <span class="card-kicker">Upload Or Capture</span>
+      <form method="post" enctype="multipart/form-data" class="portal-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="portal-pill portal-pill-alert">{{ form.non_field_errors|join:', ' }}</div>
+        {% endif %}
+        <div>
+          <label for="{{ form.face_image.id_for_label }}">Upload selfie</label>
+          {{ form.face_image }}
+          {% if form.face_image.errors %}<div class="portal-pill portal-pill-alert portal-inline-feedback">{{ form.face_image.errors|join:', ' }}</div>{% endif %}
+        </div>
+        {{ form.captured_image_data }}
+        <div class="delivery-camera">
+          <div class="delivery-toolbar">
+            <button class="btn" type="button" data-camera-start>Start Camera</button>
+            <button class="btn" type="button" data-camera-capture>Capture Face</button>
+            <button class="btn" type="button" data-camera-clear>Clear Capture</button>
+          </div>
+          <div class="delivery-video-wrap">
+            <video playsinline muted data-camera-video></video>
+            <canvas data-camera-canvas></canvas>
+          </div>
+          <div class="delivery-preview" data-camera-preview>
+            <span class="portal-pill">Camera capture ready</span>
+          </div>
+        </div>
+        <div class="portal-actions">
+          <button class="btn btn-primary" type="submit">Save Face Profile</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</section>
+{% endblock %}

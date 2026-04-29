@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.codex/
+.tmp_test_media/
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.log
+/media/
+tmp_test_video.mp4
+pexels_video.html
+pixabay_search.html
+pixabay_test.html
+pixabay_video_page.html
+pixabay_videos.html

@@ -1,0 +1,36 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<div class="dashboard-form-shell">
+  <div class="page-hero">
+    <div>
+      <span class="eyebrow">Studio Editor</span>
+      <h1>{{ title }}</h1>
+      <p class="subtle">Review the details, refine the presentation, and save with confidence.</p>
+    </div>
+  </div>
+
+  <section class="dashboard-section-card dashboard-section-card--narrow">
+    <form method="post" enctype="multipart/form-data" class="dashboard-form-grid">
+      {% csrf_token %}
+      {% for hidden in form.hidden_fields %}
+        {{ hidden }}
+      {% endfor %}
+
+      {% if form.non_field_errors %}
+        <div class="flash">{{ form.non_field_errors|join:', ' }}</div>
+      {% endif %}
+
+      <div class="dashboard-field-grid">
+        {% for field in form.visible_fields %}
+          {% include 'public/components/form_field.html' with field=field password_toggle=True %}
+        {% endfor %}
+      </div>
+
+      <div class="dashboard-sticky-actions">
+        <button class="btn btn-primary" type="submit">Save Changes</button>
+        <button class="btn btn-outline" type="button" data-history-back>Cancel</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

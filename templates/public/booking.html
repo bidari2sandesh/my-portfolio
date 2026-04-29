@@ -1,0 +1,122 @@
+{% extends 'base_public.html' %}
+{% block title %}Book Your Date{% endblock %}
+{% block content %}
+<section class="page-banner">
+  <div class="container page-banner__grid">
+    <div class="page-intro">
+      <span class="section-kicker">Wedding Booking</span>
+      <h1>Reserve your celebration with a calmer, clearer planning flow.</h1>
+      <p class="section-subtitle">Share your date, location, and vision so the studio can confirm availability and recommend the right collection.</p>
+    </div>
+    <div class="page-banner__stats">
+      <div class="stats-card">
+        <strong data-countup="{{ packages|length }}">{{ packages|length }}</strong>
+        <span>Collection options</span>
+      </div>
+      <div class="stats-card">
+        <strong data-countup="{{ services|length }}">{{ services|length }}</strong>
+        <span>Coverage services</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--cream">
+  <div class="container contact-layout">
+    <aside class="contact-sidebar card">
+      <span class="card-kicker">Before You Submit</span>
+      <h2>Tell us the essentials and we’ll shape the next step around your event.</h2>
+      <p class="metric-copy">Use this page for full booking requests. If you only have a quick question, the contact page still keeps a lighter enquiry path.</p>
+
+      <div class="story-points">
+        <article class="story-card">
+          <span class="card-kicker">Fast Review</span>
+          <p>Your event details land directly in the studio dashboard so availability, follow-up, and assignment planning stay aligned.</p>
+        </article>
+        <article class="story-card">
+          <span class="card-kicker">Clear Scope</span>
+          <p>Packages and services below help you compare coverage before you commit to a consultation.</p>
+        </article>
+      </div>
+    </aside>
+
+    <section class="form-card form-card--light">
+      <div class="stack-sm">
+        <span class="card-kicker">Primary Booking Flow</span>
+        <h2>Reserve your date</h2>
+        <p class="metric-copy">A guided wedding booking form for celebrations, receptions, and story-led event coverage.</p>
+      </div>
+
+      <form method="post" class="booking-form" data-multistep-form>
+        {% csrf_token %}
+        {% if booking_form.non_field_errors %}
+          <div class="portal-pill portal-pill-alert">{{ booking_form.non_field_errors|join:', ' }}</div>
+        {% endif %}
+        <div class="booking-steps">
+          <div class="step-chip is-active" data-step-indicator>
+            <span class="step-chip__count">01</span>
+            <strong>Contact</strong>
+            <span>Your basic details</span>
+          </div>
+          <div class="step-chip" data-step-indicator>
+            <span class="step-chip__count">02</span>
+            <strong>Event</strong>
+            <span>Date and type</span>
+          </div>
+          <div class="step-chip" data-step-indicator>
+            <span class="step-chip__count">03</span>
+            <strong>Vision</strong>
+            <span>Message and submit</span>
+          </div>
+        </div>
+
+        <div class="form-step is-active" data-form-step>
+          <div class="form-layout">
+            {% include 'public/components/form_field.html' with field=booking_form.client_name %}
+            {% include 'public/components/form_field.html' with field=booking_form.email %}
+            {% include 'public/components/form_field.html' with field=booking_form.phone %}
+            {% include 'public/components/form_field.html' with field=booking_form.location %}
+          </div>
+          <div class="step-actions step-actions--end">
+            <button class="btn btn-primary" type="button" data-step-next>Next Step</button>
+          </div>
+        </div>
+
+        <div class="form-step" data-form-step>
+          <div class="form-layout">
+            {% include 'public/components/form_field.html' with field=booking_form.event_type %}
+            {% include 'public/components/form_field.html' with field=booking_form.event_date %}
+          </div>
+          <div class="step-actions">
+            <button class="btn btn-outline" type="button" data-step-prev>Back</button>
+            <button class="btn btn-primary" type="button" data-step-next>Continue</button>
+          </div>
+        </div>
+
+        <div class="form-step" data-form-step>
+          <div class="form-layout">
+            {% include 'public/components/form_field.html' with field=booking_form.message wide=True %}
+          </div>
+          <div class="step-actions">
+            <button class="btn btn-outline" type="button" data-step-prev>Back</button>
+            <button class="btn btn-primary" type="submit">Confirm Request</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% include 'public/components/section_header.html' with kicker='Collections' title='Compare signature wedding packages before you book.' subtitle='These published collections stay connected to the studio dashboard and can be updated without changing this booking flow.' center=True %}
+    <div class="package-grid package-grid--compact">
+      {% for item in packages %}
+        {% include 'public/components/package_card.html' with item=item %}
+      {% empty %}
+        <div class="empty-state">Package collections will appear here once they are published.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

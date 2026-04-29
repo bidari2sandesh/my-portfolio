@@ -1,0 +1,90 @@
+{% extends 'base_public.html' %}
+{% block title %}Services{% endblock %}
+{% block content %}
+<section class="page-banner">
+  <div class="container page-banner__grid">
+    <div class="page-intro">
+      <span class="section-kicker">Services & Facilities</span>
+      <h1>Signature offerings for weddings, receptions, and beautifully hosted celebrations.</h1>
+      <p class="section-subtitle">Discover services shaped with image-led storytelling, refined guidance, and a luxury atmosphere worthy of a premium wedding maison.</p>
+    </div>
+    <div class="page-banner__media">
+      {% if gallery_items.0 and gallery_items.0.media_link %}
+        <img src="{{ gallery_items.0.media_link }}" alt="{{ gallery_items.0.title }}">
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--dark">
+  <div class="container">
+    <div class="service-grid">
+      {% for item in services %}
+        {% include 'public/components/service_card.html' with item=item %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--cream">
+  <div class="container">
+    <div class="section-panel split-layout">
+      <div class="stack-lg">
+        <div class="page-intro">
+          <span class="section-kicker">How It Feels</span>
+        <h2>A smoother, warmer service journey composed for confidence and desire.</h2>
+          <p class="section-subtitle">Each section is designed to help couples understand the experience, imagine the atmosphere, and choose their next step with ease.</p>
+        </div>
+        <div class="story-points story-points--three">
+          <article class="story-card">
+            <span class="card-kicker">Step 01</span>
+            <h3>Discover</h3>
+            <p>Browse image-rich service cards with clearer visual cues and stronger conversion buttons.</p>
+          </article>
+          <article class="story-card">
+            <span class="card-kicker">Step 02</span>
+            <h3>Compare</h3>
+            <p>Pair services with polished package presentation to reduce friction before inquiry.</p>
+          </article>
+          <article class="story-card">
+            <span class="card-kicker">Step 03</span>
+            <h3>Book</h3>
+            <p>Move into an elegant contact and booking experience with consistent form styling.</p>
+          </article>
+        </div>
+      </div>
+      <div class="showcase-grid showcase-grid--compact">
+        {% for item in gallery_items %}
+          {% include 'public/components/gallery_card.html' with item=item image_url=item.media_link %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--sage">
+  <div class="container">
+    {% include 'public/components/section_header.html' with kicker='Collections' title='Pair services with transparent, premium package options.' subtitle='The page naturally guides visitors from service discovery into pricing and booking intent.' action_url='/packages/' action_label='See Packages' action_class='btn-primary' %}
+    <div class="package-grid">
+      {% for item in packages %}
+        {% include 'public/components/package_card.html' with item=item %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta-panel">
+      <div class="stack-sm">
+        <span class="section-kicker">Need A Custom Plan?</span>
+        <h2>Tell us about your celebration and we'll shape the right service mix for it.</h2>
+      </div>
+      <div class="cta-panel__actions">
+          <a class="btn btn-primary" href="{% url 'studio:contact' %}">Start Your Story</a>
+          <a class="btn btn-secondary" href="{% url 'studio:testimonials' %}">Read Love Notes</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

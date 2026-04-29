@@ -1,0 +1,33 @@
+{% extends 'base_dashboard.html' %}
+{% load studio_tags %}
+{% block dashboard_content %}
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Videos</span>
+    <h1>Film library</h1>
+    <p class="subtle">Manage cinematic wedding films, direct uploads, embeds, and public visibility from one refined table.</p>
+  </div>
+  <div class="toolbar">
+    {% if user|can_write:'videos' %}<a class="btn btn-primary" href="{% url 'studio:video_create' %}">Add New</a>{% endif %}
+  </div>
+</div>
+
+<section class="card">
+  <div class="section-head">
+    <div>
+      <span class="card-kicker">Film Records</span>
+      <h3>Video entries</h3>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Title</th><th>Platform</th><th>Visible</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for item in items %}
+        <tr><td>{{ item.title }}</td><td>{{ item.get_platform_display }}</td><td><span class="badge">{% if item.is_visible %}Visible{% else %}Hidden{% endif %}</span></td><td class="actions"><a class="btn btn-sm btn-outline" href="{% url 'studio:video_edit' item.id %}">Edit</a><form method="post" action="{% url 'studio:video_delete' item.id %}">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Delete</button></form></td></tr>
+        {% empty %}<tr><td colspan="4">No records found.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

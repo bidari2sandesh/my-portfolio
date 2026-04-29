@@ -1,0 +1,186 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+{% load payment_tags %}
+{% block title %}Payment Reports{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/payments.css' %}" />{% endblock %}
+{% block dashboard_content %}
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Reports</span>
+    <h1>Payment Reports And Due Tracking</h1>
+    <p class="subtle">Filter once, then inspect client due, staff due, history, profit, and monthly flow reports. Use browser print to save the print view as PDF.</p>
+  </div>
+  <div class="toolbar">
+    <a class="btn" href="{% url 'payments:dashboard' %}">Dashboard</a>
+    <a class="btn btn-primary" href="{% url 'payments:report_print' %}?{{ request.GET.urlencode }}">Print View</a>
+  </div>
+</div>
+
+<section class="section-card filters-panel">
+  <form method="get" class="filters-grid">
+    <div class="span-2">
+      <label for="{{ filter_form.query.id_for_label }}">Search</label>
+      {{ filter_form.query }}
+    </div>
+    <div>
+      <label for="{{ filter_form.event.id_for_label }}">Event</label>
+      {{ filter_form.event }}
+    </div>
+    <div>
+      <label for="{{ filter_form.payment_status.id_for_label }}">Status</label>
+      {{ filter_form.payment_status }}
+    </div>
+    <div>
+      <label for="{{ filter_form.date_from.id_for_label }}">From</label>
+      {{ filter_form.date_from }}
+    </div>
+    <div>
+      <label for="{{ filter_form.date_to.id_for_label }}">To</label>
+      {{ filter_form.date_to }}
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" type="submit">Apply</button>
+      <a class="btn" href="{% url 'payments:reports' %}">Reset</a>
+    </div>
+  </form>
+</section>
+
+<div class="cards">
+  <div class="stat-card metric-card"><span class="metric-label">Client Receivable</span><span class="metric-value">{{ total_client_receivable|money }}</span></div>
+  <div class="stat-card metric-card"><span class="metric-label">Collected</span><span class="metric-value">{{ total_received_from_clients|money }}</span></div>
+  <div class="stat-card metric-card"><span class="metric-label">Staff Payable</span><span class="metric-value">{{ total_staff_payable|money }}</span></div>
+  <div class="stat-card metric-card"><span class="metric-label">Expenses</span><span class="metric-value">{{ total_event_expenses|money }}</span></div>
+  <div class="stat-card metric-card"><span class="metric-label">Rentals</span><span class="metric-value">{{ total_rental_cost|money }}</span></div>
+  <div class="stat-card metric-card"><span class="metric-label">Profit Estimate</span><span class="metric-value">{{ total_profit_estimate|money }}</span></div>
+</div>
+
+<section class="section-card">
+  <div class="section-head">
+    <h3>Client Due Report</h3>
+    <a class="btn btn-sm" href="{% url 'payments:report_export' 'client-due' %}?{{ request.GET.urlencode }}">Export CSV</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Client</th><th>Event</th><th>Payable</th><th>Received</th><th>Due</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for item in client_due_report %}
+          <tr>
+            <td><a href="{% url 'payments:event_detail' item.event_id %}">{{ item.client_name }}</a></td>
+            <td>{{ item.event.get_event_type_display }} / {{ item.event.event_date }}</td>
+            <td>{{ item.final_payable_amount|money }}</td>
+            <td>{{ item.total_received|money }}</td>
+            <td>{{ item.remaining_due|money }}</td>
+            <td><span class="badge {{ item.payment_status|status_class }}">{{ item.get_payment_status_display }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">No client due records matched these filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section-card">
+  <div class="section-head">
+    <h3>Staff Due Report</h3>
+    <a class="btn btn-sm" href="{% url 'payments:report_export' 'staff-due' %}?{{ request.GET.urlencode }}">Export CSV</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Payee</th><th>Client</th><th>Role</th><th>Agreed</th><th>Paid</th><th>Due</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for item in staff_due_report %}
+          <tr>
+            <td>{{ item.payee_name }}</td>
+            <td><a href="{% url 'payments:event_detail' item.event_id %}">{{ item.event.client_name }}</a></td>
+            <td>{{ item.get_role_display }}</td>
+            <td>{{ item.agreed_amount|money }}</td>
+            <td>{{ item.total_paid|money }}</td>
+            <td>{{ item.remaining_due|money }}</td>
+            <td><span class="badge {{ item.payment_status|status_class }}">{{ item.get_payment_status_display }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7">No staff dues matched these filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section-card">
+  <div class="section-head">
+    <h3>Payment History</h3>
+    <a class="btn btn-sm" href="{% url 'payments:report_export' 'payment-history' %}?{{ request.GET.urlencode }}">Export CSV</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Client</th><th>Source</th><th>Type</th><th>Method</th><th>Amount</th></tr></thead>
+      <tbody>
+        {% for item in payment_history_report|slice:":25" %}
+          <tr>
+            <td>{{ item.transaction_date }}</td>
+            <td><a href="{% url 'payments:event_detail' item.event_id %}">{{ item.event.client_name }}</a></td>
+            <td>{{ item.get_source_type_display }}</td>
+            <td>{{ item.get_transaction_type_display }}</td>
+            <td>{{ item.get_payment_method_display }}</td>
+            <td class="{% if item.transaction_type == 'income' %}positive-text{% else %}negative-text{% endif %}">{{ item.amount|money }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">No payment history rows were found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted-note">Showing the first 25 rows on screen. Use CSV export for the full filtered history.</p>
+</section>
+
+<section class="section-card">
+  <div class="section-head">
+    <h3>Event Profit / Loss Summary</h3>
+    <a class="btn btn-sm" href="{% url 'payments:report_export' 'event-profit' %}?{{ request.GET.urlencode }}">Export CSV</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Client</th><th>Event</th><th>Gross Income</th><th>Total Outgoing</th><th>Profit Estimate</th><th>Client Due</th></tr></thead>
+      <tbody>
+        {% for item in event_profit_report %}
+          <tr>
+            <td><a href="{% url 'payments:event_detail' item.event_id %}">{{ item.client_name }}</a></td>
+            <td>{{ item.event.get_event_type_display }} / {{ item.event.event_date }}</td>
+            <td>{{ item.gross_income|money }}</td>
+            <td>{{ item.total_outgoing_committed|money }}</td>
+            <td class="{% if item.estimated_profit < 0 %}negative-text{% else %}positive-text{% endif %}">{{ item.estimated_profit|money }}</td>
+            <td>{{ item.remaining_due|money }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">No event summaries matched these filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section-card">
+  <div class="section-head">
+    <h3>Monthly Income Vs Expense</h3>
+    <a class="btn btn-sm" href="{% url 'payments:report_export' 'monthly-income-expense' %}?{{ request.GET.urlencode }}">Export CSV</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Month</th><th>Income</th><th>Expense</th><th>Net</th></tr></thead>
+      <tbody>
+        {% for item in monthly_income_vs_expense %}
+          <tr>
+            <td>{{ item.month|date:"F Y" }}</td>
+            <td class="positive-text">{{ item.income|default:0|money }}</td>
+            <td class="negative-text">{{ item.expense|default:0|money }}</td>
+            <td class="{% if item.income|default:0 < item.expense|default:0 %}negative-text{% else %}positive-text{% endif %}">{{ item.income|default:0|sub:item.expense|default:0|money }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">There are no monthly ledger totals yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

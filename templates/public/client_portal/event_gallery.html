@@ -1,0 +1,138 @@
+{% extends 'base_public.html' %}
+{% load static %}
+{% block title %}{{ event.client_name }} Gallery{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/face_delivery.css' %}" />
+<link rel="stylesheet" href="{% static 'css/client_portal.css' %}" />
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/face_delivery.js' %}"></script>
+{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container portal-shell">
+    <div class="portal-hero">
+      <div class="page-intro">
+        <span class="portal-kicker">{{ event.get_event_type_display }} Gallery</span>
+        <h1 class="section-title">{{ event.client_name }} / {{ event.event_date }}</h1>
+        <p class="section-subtitle">Only photos matched to your face inside this event will appear in your results. Nothing is compared outside this event.</p>
+      </div>
+      <div class="portal-actions">
+        <a class="btn btn-outline" href="{% url 'face_delivery:client_dashboard' %}">Dashboard</a>
+        {% if latest_search %}<a class="btn btn-primary" href="{% url 'face_delivery:client_event_results' event.id latest_search.search_token %}">Open Latest Results</a>{% endif %}
+      </div>
+    </div>
+
+    <div class="portal-stats">
+      <div class="portal-stat"><span>Processed Event Photos</span><strong data-countup="{{ completed_photo_count }}">{{ completed_photo_count }}</strong></div>
+      <div class="portal-stat"><span>Camera Scan</span><strong>{% if gallery_access.allow_camera_scan %}Enabled{% else %}Disabled{% endif %}</strong></div>
+      <div class="portal-stat"><span>Recent Searches</span><strong data-countup="{{ recent_searches|length }}">{{ recent_searches|length }}</strong></div>
+      <div class="portal-stat"><span>Face Profile</span><strong>{% if face_profile and face_profile.verified %}Ready{% else %}Required{% endif %}</strong></div>
+    </div>
+
+    <div class="portal-grid">
+      <section class="portal-card">
+        <span class="card-kicker">One-Click Search</span>
+        <h3>Search With Your Registered Face</h3>
+        {% if face_profile and face_profile.verified %}
+          <div class="portal-face-row">
+            <img class="portal-face-preview" src="{{ face_profile.preview_url }}" alt="Registered face" />
+            <div>
+              <p class="portal-subtle">This is the fastest option. We use your saved face embedding and compare it only with this event's processed photo faces.</p>
+              <form method="post" class="portal-form portal-action-spacer">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="use_registered_face" />
+                <button class="btn btn-primary" type="submit">Find My Photos</button>
+              </form>
+            </div>
+          </div>
+        {% else %}
+          <div class="portal-empty">Register your face first to unlock one-click matching for this and future events.</div>
+          <div class="portal-action-spacer">
+            <a class="btn btn-primary" href="{% url 'face_delivery:client_face_profile' %}">Register Face</a>
+          </div>
+        {% endif %}
+      </section>
+
+      <section class="portal-card">
+        <span class="card-kicker">Access Details</span>
+        <h3>Event Access Details</h3>
+        <div class="portal-pill-row">
+          <span class="portal-pill {% if client_access.is_active %}portal-pill-success{% else %}portal-pill-alert{% endif %}">{% if client_access.is_active %}Access Active{% else %}Access Disabled{% endif %}</span>
+          <span class="portal-pill">Code {{ client_access.access_code }}</span>
+        </div>
+        <div class="portal-event-meta portal-action-spacer">
+          <span>Location: {{ event.location }}</span>
+          <span>Claimed: {{ client_access.claimed_at|default:'Automatic or pending' }}</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="portal-card">
+      <span class="card-kicker">Alternative Search</span>
+      <div class="portal-search-options">
+        <div>
+          <h3 class="portal-subheading">Search Again With A New Selfie</h3>
+          <p class="portal-subtle">If you want a fresh scan, upload another selfie or use your camera. Only one face should be visible.</p>
+        </div>
+        <div class="portal-search-divider"><span>Alternative Search</span></div>
+        <form method="post" enctype="multipart/form-data" class="portal-form">
+          {% csrf_token %}
+          {% if search_form.non_field_errors %}
+            <div class="portal-pill portal-pill-alert">{{ search_form.non_field_errors|join:', ' }}</div>
+          {% endif %}
+          <div>
+            <label for="{{ search_form.selfie_image.id_for_label }}">Upload selfie</label>
+            {{ search_form.selfie_image }}
+            {% if search_form.selfie_image.errors %}<div class="portal-pill portal-pill-alert portal-inline-feedback">{{ search_form.selfie_image.errors|join:', ' }}</div>{% endif %}
+          </div>
+          {{ search_form.captured_image_data }}
+          {% if gallery_access.allow_camera_scan %}
+            <div class="delivery-camera">
+              <div class="delivery-toolbar">
+                <button class="btn" type="button" data-camera-start>Start Camera</button>
+                <button class="btn" type="button" data-camera-capture>Capture Selfie</button>
+                <button class="btn" type="button" data-camera-clear>Clear Capture</button>
+              </div>
+              <div class="delivery-video-wrap">
+                <video playsinline muted data-camera-video></video>
+                <canvas data-camera-canvas></canvas>
+              </div>
+              <div class="delivery-preview" data-camera-preview>
+                <span class="portal-pill">Camera capture ready</span>
+              </div>
+            </div>
+          {% endif %}
+          <div class="portal-actions">
+            <button class="btn btn-primary" type="submit">Search With New Selfie</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="portal-card">
+      <span class="card-kicker">Search History</span>
+      <h3>Recent Searches For This Event</h3>
+      {% if recent_searches %}
+        <div class="portal-list">
+          {% for item in recent_searches %}
+            <div class="portal-list-item">
+              <div>
+                <strong>{{ item.created_at }}</strong>
+                <div class="portal-subtle">{{ item.get_capture_method_display }}</div>
+              </div>
+              <div class="portal-pill-row">
+                <span class="portal-pill">{{ item.get_processed_status_display }}</span>
+                <span class="portal-pill">{{ item.matched_photo_count }} match(es)</span>
+                <a href="{% url 'face_delivery:client_event_results' event.id item.search_token %}">Open</a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="portal-empty">No searches yet for this event. Start with your registered face or a fresh selfie above.</div>
+      {% endif %}
+    </section>
+  </div>
+</section>
+{% endblock %}

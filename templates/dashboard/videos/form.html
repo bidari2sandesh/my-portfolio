@@ -1,0 +1,96 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+{% block title %}{{ title }}{% endblock %}
+{% block dashboard_content %}
+<div class="dashboard-form-shell">
+  <div class="section-head">
+    <div>
+      <h1>{{ title }}</h1>
+      <p class="subtle">Upload direct files or manage embedded film links with a matching thumbnail preview.</p>
+    </div>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="dashboard-form-grid">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="flash">{{ form.non_field_errors|join:', ' }}</div>
+    {% endif %}
+
+    <section class="card dashboard-section-card">
+      <div class="section-head">
+        <h3>Video Details</h3>
+      </div>
+      <div class="dashboard-field-grid">
+        {% for field in form.visible_fields %}
+          {% if field.field.widget.input_type == 'checkbox' %}
+            <div class="dashboard-inline-field">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<div class="helptext">{{ field.help_text }}</div>{% endif %}
+              {% if field.errors %}<div>{{ field.errors }}</div>{% endif %}
+            </div>
+          {% else %}
+            <div class="dashboard-field {% if field.name == 'description' or field.name == 'video_url' or field.name == 'thumbnail_url' %}dashboard-field-full{% endif %}">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<div class="helptext">{{ field.help_text }}</div>{% endif %}
+              {% if field.errors %}<div>{{ field.errors }}</div>{% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card dashboard-section-card">
+      <div class="section-head">
+        <h3>Current Media</h3>
+      </div>
+      <div class="dashboard-current-gallery">
+        {% if item and item.pk and item.media_link %}
+          <article class="dashboard-preview-card">
+            {% if item.video_file or item.platform == 'direct' %}
+              <video controls preload="metadata" src="{{ item.media_link }}"></video>
+            {% else %}
+              <img src="{{ item.thumbnail_link|default:'' }}" alt="{{ item.title }}">
+            {% endif %}
+            <div class="dashboard-preview-meta">
+              <strong>{{ item.title }}</strong>
+              <span>{% if item.video_url %}{{ item.video_url }}{% else %}Direct upload{% endif %}</span>
+            </div>
+          </article>
+        {% else %}
+          <div class="dashboard-empty-preview">No video has been saved yet.</div>
+        {% endif %}
+
+        {% if item and item.pk and item.thumbnail_link %}
+          <article class="dashboard-preview-card">
+            <img src="{{ item.thumbnail_link }}" alt="{{ item.title }} thumbnail">
+            <div class="dashboard-preview-meta">
+              <strong>Current thumbnail</strong>
+              <span>{{ item.thumbnail_link }}</span>
+            </div>
+          </article>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card dashboard-section-card">
+      <div class="section-head">
+        <h3>Upload Previews</h3>
+      </div>
+      <div class="dashboard-preview-grid" data-preview-grid="video-file">
+        <div class="dashboard-empty-preview">Choose a video file to preview it here.</div>
+      </div>
+      <div class="dashboard-preview-grid" data-preview-grid="video-thumbnail">
+        <div class="dashboard-empty-preview">Choose a thumbnail image to preview it here.</div>
+      </div>
+    </section>
+
+    <div class="dashboard-sticky-actions">
+      <button class="btn btn-primary" type="submit">Save Video</button>
+      <a class="btn" href="{% url 'studio:video_list' %}">Back to Videos</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/dashboard_media.js' %}"></script>{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base_public.html' %}
+{% load static %}
+{% block title %}{{ client_title }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/face_delivery.css' %}" />{% endblock %}
+{% block extra_js %}<script src="{% static 'js/face_delivery.js' %}"></script>{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container delivery-shell">
+    <div class="delivery-hero">
+      <div class="page-intro">
+        <span class="delivery-kicker">Private Event Gallery</span>
+        <h1>{{ event.client_name }} Photo Delivery</h1>
+        <p class="delivery-subtle">Upload a clear selfie or scan your face with the camera. We'll only compare against photos from this event and show the images that match your face.</p>
+      </div>
+    </div>
+
+    <div class="delivery-grid">
+      <section class="delivery-panel">
+        <span class="card-kicker">Before You Scan</span>
+        <h3>Before You Scan</h3>
+        <ol class="delivery-instructions">
+          <li>Use a well-lit photo with only one face visible.</li>
+          <li>Look directly at the camera if possible.</li>
+          <li>Remove heavy blur or strong filters.</li>
+          <li>If no match is found, try a clearer photo from the same event period.</li>
+        </ol>
+      </section>
+
+      <section class="delivery-panel">
+        <span class="card-kicker">Event Snapshot</span>
+        <h3>Event Snapshot</h3>
+        <p class="delivery-subtle">{{ event.get_event_type_display }} on {{ event.event_date }} at {{ event.location }}.</p>
+        <div class="delivery-actions">
+          <span class="delivery-badge">{% if access.allow_camera_scan %}Camera scan available{% else %}Upload only{% endif %}</span>
+          <span class="delivery-badge">Secure private matching</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="delivery-panel">
+      <span class="card-kicker">Find My Photos</span>
+      <h3>Find My Photos</h3>
+      <form method="post" enctype="multipart/form-data" class="delivery-grid">
+        {% csrf_token %}
+        <div>
+          <label for="{{ form.selfie_image.id_for_label }}">Upload Selfie</label>
+          {{ form.selfie_image }}
+          {{ form.captured_image_data }}
+          <p class="delivery-subtle">Accepted: JPG, PNG, WEBP. Use a single-face image for best results.</p>
+        </div>
+        <div class="delivery-camera">
+          <div class="delivery-toolbar">
+            {% if access.allow_camera_scan %}
+              <button class="btn btn-outline" type="button" data-camera-start>Start Camera</button>
+              <button class="btn btn-primary" type="button" data-camera-capture>Capture Face</button>
+              <button class="btn btn-outline" type="button" data-camera-clear>Clear Capture</button>
+            {% else %}
+              <span class="delivery-badge">Camera capture is disabled for this link</span>
+            {% endif %}
+          </div>
+          <div class="delivery-video-wrap">
+            <video autoplay playsinline muted data-camera-video></video>
+            <canvas class="delivery-preview" data-camera-canvas></canvas>
+          </div>
+          <div class="delivery-preview" data-camera-preview>
+            <span class="delivery-badge delivery-completed">Camera capture ready</span>
+          </div>
+        </div>
+        <div class="delivery-toolbar">
+          <button class="btn btn-primary" type="submit">Find My Photos</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</section>
+{% endblock %}

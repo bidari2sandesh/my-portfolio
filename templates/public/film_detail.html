@@ -1,0 +1,76 @@
+{% extends 'base_public.html' %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<section class="section film-detail">
+  <div class="container">
+    <div class="film-detail__layout">
+      <article class="film-detail__stage card">
+        {% if item.player.kind == 'iframe' %}
+          <div class="media-embed">
+            <iframe src="{{ item.player.src }}" title="{{ item.title }}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="media-embed__frame"></iframe>
+          </div>
+        {% elif item.player.kind == 'video' %}
+          <video class="media-video" controls preload="metadata" src="{{ item.player.src }}"></video>
+        {% elif item.thumbnail_link %}
+          <img class="video-thumb" src="{{ item.thumbnail_link }}" alt="{{ item.title }}">
+        {% endif %}
+      </article>
+
+      <aside class="film-detail__summary">
+        <span class="section-kicker">Cinematic film</span>
+        <h1>{{ item.title }}</h1>
+        <p class="section-subtitle">{{ item.description|default:'A wedding highlight film with elegant pacing, emotional storytelling, and a soft, modern viewing experience.' }}</p>
+
+        <div class="project-summary__meta">
+          <div class="project-summary__meta-item">
+            <span>Event</span>
+            <strong>{% if item.event %}{{ item.event.client_name }}{% else %}Wedding feature{% endif %}</strong>
+          </div>
+          <div class="project-summary__meta-item">
+            <span>Location</span>
+            <strong>{% if item.event and item.event.location %}{{ item.event.location }}{% else %}Destination available on request{% endif %}</strong>
+          </div>
+          <div class="project-summary__meta-item">
+            <span>Category</span>
+            <strong>{% if item.event %}{{ item.event.get_event_type_display }}{% else %}Cinematic story{% endif %}</strong>
+          </div>
+          <div class="project-summary__meta-item">
+            <span>Delivery</span>
+            <strong>Private online viewing</strong>
+          </div>
+        </div>
+
+        <div class="project-summary__panel">
+          <span class="card-kicker">Why couples love this</span>
+          <ul class="feature-list">
+            <li>Cinematic storytelling with natural emotional pacing</li>
+            <li>Designed to complement the still photo collection beautifully</li>
+            <li>Easy private delivery for couples and family sharing</li>
+          </ul>
+        </div>
+
+        <div class="project-summary__actions">
+          <a class="btn btn-primary" href="{% url 'studio:contact' %}">Book Similar Film</a>
+          <a class="btn btn-secondary" href="{% url 'studio:films' %}">View More Films</a>
+          {% if item.media_link %}
+            <a class="btn btn-outline" href="{{ item.media_link }}" target="_blank" rel="noopener">Open Source</a>
+          {% endif %}
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{% if videos %}
+  <section class="section section--cream">
+    <div class="container">
+      {% include 'public/components/section_header.html' with kicker='More Films' title='Continue with more cinematic celebration stories.' subtitle='Explore additional highlight films, wedding reels, and beautifully edited motion pieces.' action_url='/films/' action_label='View All Films' action_class='btn-secondary' %}
+      <div class="showcase-grid showcase-grid--wide">
+        {% for video in videos %}
+          {% include 'public/components/film_card.html' with item=video image_url=video.thumbnail_link cta_label='Watch Story' %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

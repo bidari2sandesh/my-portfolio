@@ -1,0 +1,11 @@
+<article class="testimonial-card quote-card testimonial-card--refresh">
+  <div class="testimonial-card__rating">
+    <span class="badge badge-soft">{{ item.rating }}/5 Rated</span>
+    <span class="testimonial-card__stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+  </div>
+  <blockquote>"{{ item.feedback|truncatewords:34 }}"</blockquote>
+  <div class="testimonial-card__author">
+    <strong>{{ item.client_name }}</strong>
+    <span>{{ item.get_event_type_display }} Experience</span>
+  </div>
+</article>

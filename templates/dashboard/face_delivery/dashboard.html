@@ -1,0 +1,49 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+{% load face_delivery_tags %}
+{% block title %}AI Photo Delivery{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/face_delivery.css' %}" />{% endblock %}
+{% block dashboard_content %}
+<div class="delivery-hero">
+  <div>
+    <span class="delivery-kicker">AI Photo Delivery</span>
+    <h1>Face Recognition Delivery</h1>
+    <p class="delivery-subtle">Upload event galleries once, let the system index faces, and let clients self-serve only their matched photos using a private event link.</p>
+  </div>
+  <div class="delivery-toolbar">
+    <a class="btn btn-primary" href="{% url 'face_delivery:event_list' %}">Manage Events</a>
+  </div>
+</div>
+
+<div class="delivery-stats delivery-stats-spaced">
+  <div class="delivery-stat"><span>Total Event Galleries</span><strong>{{ total_event_galleries }}</strong></div>
+  <div class="delivery-stat"><span>Uploaded Photos</span><strong>{{ total_uploaded_photos }}</strong></div>
+  <div class="delivery-stat"><span>Processed Photos</span><strong>{{ total_processed_photos }}</strong></div>
+  <div class="delivery-stat"><span>Client Searches</span><strong>{{ total_client_searches }}</strong></div>
+  <div class="delivery-stat"><span>Pending Processing</span><strong>{{ pending_processing }}</strong></div>
+</div>
+
+<section class="delivery-panel">
+  <h3>Recent Event Activity</h3>
+  <p class="delivery-table-note">Use the event workspace to upload photos, share the secure client link, review searches, and retry failed images.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Client</th><th>Event</th><th>Uploaded</th><th>Processed</th><th>Searches</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for item in event_stats %}
+          <tr>
+            <td>{{ item.client_name }}<br><small>{{ item.email }}</small></td>
+            <td>{{ item.get_event_type_display }}<br><small>{{ item.event_date }} / {{ item.location }}</small></td>
+            <td>{{ item.photo_count }}</td>
+            <td>{{ item.processed_count }}</td>
+            <td>{{ item.search_count }}</td>
+            <td><a class="btn btn-sm" href="{% url 'face_delivery:event_detail' item.id %}">Open Workspace</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">No event galleries are ready yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

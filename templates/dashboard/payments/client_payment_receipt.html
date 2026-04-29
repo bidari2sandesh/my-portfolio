@@ -1,0 +1,63 @@
+{% load static %}
+{% load payment_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Payment Receipt</title>
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/payments.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/brand_theme.css' %}" />
+  {% include 'includes/theme_tokens.html' %}
+</head>
+<body class="print-page">
+  <div class="print-actions">
+    <a class="btn" href="{% url 'payments:event_detail' payment.event_summary.event_id %}">Back To Event</a>
+    <button class="btn btn-primary" type="button" data-print-action>Print Receipt</button>
+  </div>
+  <div class="print-shell">
+    <div class="print-header">
+      <div class="print-brand">
+        {% if site_settings and site_settings.logo_display_url %}
+          <img src="{{ site_settings.logo_display_url }}" alt="{{ site_settings.website_name }}" />
+        {% endif %}
+        <h1 class="print-title">Payment Receipt</h1>
+        <div class="print-meta">{{ site_settings.website_name|default:'Wedding Studio' }}</div>
+      </div>
+      <div class="print-meta">
+        Receipt Date: {{ payment.payment_date }}<br />
+        Receipt Ref: {{ payment.reference_number|default:'N/A' }}
+      </div>
+    </div>
+
+    <div class="print-grid">
+      <div class="print-card">
+        <h3>Client Details</h3>
+        <p><strong>Name:</strong> {{ payment.client_name }}</p>
+        <p><strong>Email:</strong> {{ payment.event.email }}</p>
+        <p><strong>Phone:</strong> {{ payment.event.phone }}</p>
+        <p><strong>Event:</strong> {{ payment.event.get_event_type_display }} on {{ payment.event.event_date }}</p>
+      </div>
+      <div class="print-card">
+        <h3>Payment Details</h3>
+        <p><strong>Amount Received:</strong> {{ payment.amount|money }}</p>
+        <p><strong>Method:</strong> {{ payment.get_payment_method_display }}</p>
+        <p><strong>Reference ID:</strong> {{ payment.reference_number|default:'N/A' }}</p>
+        <p><strong>Received By:</strong> {{ payment.received_by.display_name|default:'-' }}</p>
+      </div>
+    </div>
+
+    <div class="print-card print-card-spaced">
+      <h3>Event Snapshot</h3>
+      <p><strong>Package Amount:</strong> {{ payment.event_summary.package_amount|money }}</p>
+      <p><strong>Final Payable:</strong> {{ payment.event_summary.final_payable_amount|money }}</p>
+      <p><strong>Total Received To Date:</strong> {{ payment.event_summary.total_received|money }}</p>
+      <p><strong>Remaining Due:</strong> {{ payment.event_summary.remaining_due|money }}</p>
+      {% if payment.note %}<p><strong>Note:</strong> {{ payment.note }}</p>{% endif %}
+    </div>
+  </div>
+
+  <script src="{% static 'js/animations.js' %}"></script>
+</body>
+</html>

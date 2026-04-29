@@ -1,0 +1,114 @@
+{% extends 'base_public.html' %}
+{% load static %}
+{% load face_delivery_tags %}
+{% block title %}Matched Photos{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/face_delivery.css' %}" />
+<link rel="stylesheet" href="{% static 'css/client_portal.css' %}" />
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/face_delivery.js' %}"></script>
+<script src="{% static 'js/client_portal.js' %}"></script>
+{% if poll_results %}<meta http-equiv="refresh" content="3">{% endif %}
+{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container portal-shell">
+    <div class="portal-hero">
+      <div class="page-intro">
+        <span class="portal-kicker">Matched Gallery</span>
+        <h1 class="section-title">{{ event.client_name }} Results</h1>
+        <p class="section-subtitle">These photos are filtered to your authorized event and your own search session only.</p>
+      </div>
+      <div class="portal-actions">
+        <a class="btn btn-outline" href="{% url 'face_delivery:client_event_gallery' event.id %}">Back To Event</a>
+      </div>
+    </div>
+
+    {% if search.processed_status == 'processing' or search.processed_status == 'pending' %}
+      <section class="delivery-panel">
+        <div class="delivery-progress">
+          <span class="delivery-spinner"></span>
+          <div>
+            <strong>We are matching your face against this event.</strong>
+            <div class="delivery-subtle">This page refreshes automatically while the match completes.</div>
+          </div>
+        </div>
+      </section>
+    {% elif search.processed_status == 'failed' %}
+      <section class="portal-card">
+        <h3>We Couldn't Complete This Search</h3>
+        <p class="portal-subtle">{{ search.error_message }}</p>
+        <a class="btn btn-primary" href="{% url 'face_delivery:client_event_gallery' event.id %}">Try Again</a>
+      </section>
+    {% elif matches %}
+      <section class="portal-card">
+        <div class="delivery-select-bar">
+          <div>
+            <span class="card-kicker">Matched Gallery</span>
+            <h3 class="portal-heading">Your Matched Photos</h3>
+            <p class="portal-subtle portal-result-copy">{{ search.matched_photo_count }} photo(s) matched your face in this event.</p>
+          </div>
+          <div class="delivery-toolbar">
+            <button class="btn" type="button" data-select-all data-checked="false">Select all</button>
+            <form method="post" action="{% url 'face_delivery:client_event_download_zip' event.id search.search_token %}">
+              {% csrf_token %}
+              {{ download_form.selected_photos }}
+              <button class="btn btn-primary" type="submit">Download Selected / ZIP</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="delivery-gallery">
+          {% for item in matches %}
+            <article class="card delivery-card">
+              <input class="delivery-checkbox" type="checkbox" value="{{ item.photo_id }}" data-photo-select />
+              {% url 'face_delivery:secure_photo' event.id search.search_token item.photo_id as preview_url %}
+              <img
+                src="{{ preview_url }}"
+                alt="Matched photo {{ forloop.counter }}"
+                loading="lazy"
+                data-lightbox-src="{{ preview_url }}"
+                data-lightbox-alt="Matched photo {{ forloop.counter }}"
+              />
+              <div class="delivery-overlay"></div>
+              <div class="delivery-card-body">
+                <div class="portal-match-score">Match Score {{ item.similarity_score|floatformat:3 }}</div>
+                <div class="delivery-meta">{{ item.photo.original_name|default:item.photo.original_image.name|basename }}</div>
+                <div class="delivery-actions">
+                  <button class="btn btn-sm" type="button" data-lightbox-src="{{ preview_url }}" data-lightbox-alt="Matched photo {{ forloop.counter }}">Preview</button>
+                  <a class="btn btn-sm btn-primary" href="{{ preview_url }}?download=1">Download</a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+          <div class="portal-pagination">
+            {% if page_obj.has_previous %}<a class="btn" href="?page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+            <span class="portal-pill">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}<a class="btn" href="?page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+          </div>
+        {% endif %}
+      </section>
+    {% else %}
+      <section class="portal-card">
+        <h3>No Matching Photos Found</h3>
+        <p class="portal-subtle">No confident match was found yet. Try a clearer selfie with only one face, or update your registered face profile.</p>
+        <div class="portal-actions">
+          <a class="btn btn-primary" href="{% url 'face_delivery:client_event_gallery' event.id %}">Try Another Search</a>
+          <a class="btn" href="{% url 'face_delivery:client_face_profile' %}">Update Registered Face</a>
+        </div>
+      </section>
+    {% endif %}
+  </div>
+</section>
+
+<div class="portal-lightbox" data-lightbox-modal>
+  <div class="portal-lightbox-frame">
+    <button class="btn portal-lightbox-close" type="button" data-lightbox-close>Close</button>
+    <img class="portal-lightbox-image" src="" alt="" data-lightbox-image />
+  </div>
+</div>
+{% endblock %}

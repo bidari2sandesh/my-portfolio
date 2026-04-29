@@ -1,0 +1,46 @@
+<article
+  class="product-card product-card--story showcase-card"
+>
+  <div class="product-card__media">
+    {% if image_url %}
+      <a class="product-card__media-link" href="{% if detail_url %}{{ detail_url }}{% else %}{% url 'studio:portfolio_detail' item.pk %}{% endif %}">
+        <img src="{{ image_url }}" alt="{{ item.title }}" loading="lazy">
+      </a>
+    {% endif %}
+    <div class="product-card__badges">
+      <span class="badge badge-soft">{{ item.get_category_display }}</span>
+      {% if item.project_date %}
+        <span class="badge">{{ item.project_date|date:"M j, Y" }}</span>
+      {% elif item.event and item.event.event_date %}
+        <span class="badge">{{ item.event.event_date|date:"M j, Y" }}</span>
+      {% endif %}
+    </div>
+  </div>
+  <div class="product-card__body">
+    <div class="product-card__meta">
+      <span class="product-card__eyebrow">Featured wedding story</span>
+      {% if image_url %}
+        <button class="btn btn-ghost btn-sm" type="button" data-lightbox-src="{{ image_url }}" data-lightbox-alt="{{ item.title }}">Quick Preview</button>
+      {% endif %}
+    </div>
+    <a class="product-card__title-link" href="{% if detail_url %}{{ detail_url }}{% else %}{% url 'studio:portfolio_detail' item.pk %}{% endif %}">
+      <h3 class="product-card__title">{{ item.title }}</h3>
+    </a>
+    <p class="product-card__description">{{ item.description|default:item.get_category_display|truncatewords:18 }}</p>
+    <div class="product-card__footer">
+      <div class="product-card__detail-stack">
+        {% if item.event and item.event.location %}
+          <span>{{ item.event.location }}</span>
+        {% elif item.project_date %}
+          <span>Captured {{ item.project_date|date:"F Y" }}</span>
+        {% endif %}
+        {% if item.asset_count %}
+          <span>{{ item.asset_count }} image{{ item.asset_count|pluralize }}</span>
+        {% endif %}
+      </div>
+      <div class="product-card__actions">
+        <a class="btn btn-outline btn-sm" href="{% if detail_url %}{{ detail_url }}{% else %}{% url 'studio:portfolio_detail' item.pk %}{% endif %}">{{ cta_label|default:'Explore Story' }}</a>
+      </div>
+    </div>
+  </div>
+</article>

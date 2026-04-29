@@ -1,0 +1,36 @@
+<article class="product-card product-card--film film-card">
+  <div class="product-card__media">
+    <a class="product-card__media-link" href="{% if detail_url %}{{ detail_url }}{% else %}{% url 'studio:film_detail' item.pk %}{% endif %}">
+      {% if image_url %}
+        <img src="{{ image_url }}" alt="{{ item.title }}" loading="lazy">
+      {% endif %}
+      <span class="film-card__play" aria-hidden="true"></span>
+    </a>
+    <div class="product-card__badges">
+      <span class="badge badge-soft">Cinematic film</span>
+      {% if item.event %}<span class="badge">{{ item.event.get_event_type_display }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="product-card__body">
+    <div class="product-card__meta">
+      <span class="product-card__eyebrow">Highlight film</span>
+    </div>
+    <a class="product-card__title-link" href="{% if detail_url %}{{ detail_url }}{% else %}{% url 'studio:film_detail' item.pk %}{% endif %}">
+      <h3 class="product-card__title">{{ item.title }}</h3>
+    </a>
+    <p class="product-card__description">{{ item.description|default:'A refined wedding film story presented with cinematic pacing, soft motion, and elegant detail.'|truncatewords:18 }}</p>
+    <div class="product-card__footer">
+      <div class="product-card__detail-stack">
+        {% if item.event and item.event.location %}
+          <span>{{ item.event.location }}</span>
+        {% endif %}
+        {% if item.event and item.event.event_date %}
+          <span>{{ item.event.event_date|date:"F j, Y" }}</span>
+        {% endif %}
+      </div>
+      <div class="product-card__actions">
+        <a class="btn btn-primary btn-sm" href="{% if detail_url %}{{ detail_url }}{% else %}{% url 'studio:film_detail' item.pk %}{% endif %}">{{ cta_label|default:'Watch Film' }}</a>
+      </div>
+    </div>
+  </div>
+</article>

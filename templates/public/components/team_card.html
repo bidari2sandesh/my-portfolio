@@ -1,0 +1,16 @@
+<article class="team-card card">
+  <div class="team-card__media">
+    {% if item.showcase_image %}
+      <img src="{{ item.showcase_image }}" alt="{{ item.display_name }}" loading="lazy">
+    {% else %}
+      <div class="team-card__avatar" aria-hidden="true">{{ item.initials }}</div>
+    {% endif %}
+    <div class="team-card__veil"></div>
+  </div>
+  <div class="team-card__body">
+    <span class="card-kicker">Studio Direction</span>
+    <h3>{{ item.display_name }}</h3>
+    <p class="team-card__role">{{ item.public_title }}</p>
+    <p class="metric-copy">Guiding celebrations with poised coordination, elevated hospitality, and a beautifully paced event-day presence.</p>
+  </div>
+</article>

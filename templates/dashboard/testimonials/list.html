@@ -1,0 +1,33 @@
+{% extends 'base_dashboard.html' %}
+{% load studio_tags %}
+{% block dashboard_content %}
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Testimonials</span>
+    <h1>Client experience quotes</h1>
+    <p class="subtle">Manage the reviews and ratings that reinforce trust across the public wedding brand.</p>
+  </div>
+  <div class="toolbar">
+    {% if user|can_write:'testimonials' %}<a class="btn btn-primary" href="{% url 'studio:testimonial_create' %}">Add New</a>{% endif %}
+  </div>
+</div>
+
+<section class="card">
+  <div class="section-head">
+    <div>
+      <span class="card-kicker">Review Records</span>
+      <h3>Published testimonials</h3>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Client</th><th>Event</th><th>Rating</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for item in items %}
+        <tr><td>{{ item.client_name }}</td><td>{{ item.get_event_type_display }}</td><td><span class="badge">{{ item.rating }}/5</span></td><td class="actions"><a class="btn btn-sm btn-outline" href="{% url 'studio:testimonial_edit' item.id %}">Edit</a><form method="post" action="{% url 'studio:testimonial_delete' item.id %}">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Delete</button></form></td></tr>
+        {% empty %}<tr><td colspan="4">No records found.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

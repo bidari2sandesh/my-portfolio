@@ -1,0 +1,42 @@
+{% extends 'base_public.html' %}
+{% load static %}
+{% block title %}My Profile{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/client_portal.css' %}" />{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container portal-shell">
+    <div class="portal-hero">
+      <div class="page-intro">
+        <span class="portal-kicker">Profile</span>
+        <h1 class="section-title">Manage your client account</h1>
+        <p class="section-subtitle">Keep your contact details current so event access and delivery communication stay accurate.</p>
+      </div>
+      <div class="portal-actions">
+        <a class="btn btn-outline" href="{% url 'face_delivery:client_dashboard' %}">Back To Dashboard</a>
+        <a class="btn btn-primary" href="{% url 'face_delivery:client_face_profile' %}">Face Registration</a>
+      </div>
+    </div>
+
+    <section class="portal-card">
+      <span class="card-kicker">Profile Settings</span>
+      <form method="post" class="portal-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="portal-pill portal-pill-alert">{{ form.non_field_errors|join:', ' }}</div>
+        {% endif %}
+        {% for field in form %}
+          <div>
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<div class="portal-pill portal-pill-alert portal-inline-feedback">{{ field.errors|join:', ' }}</div>{% endif %}
+          </div>
+        {% endfor %}
+        <div class="portal-actions">
+          <button class="btn btn-primary" type="submit">Save Profile</button>
+          <a class="btn btn-outline" href="{% url 'studio:password_reset' %}">Forgot Password / Reset</a>
+        </div>
+      </form>
+    </section>
+  </div>
+</section>
+{% endblock %}

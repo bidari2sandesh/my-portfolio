@@ -1,0 +1,33 @@
+{% extends 'base_dashboard.html' %}
+{% load studio_tags %}
+{% block dashboard_content %}
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Content</span>
+    <h1>Content blocks</h1>
+    <p class="subtle">Update reusable story sections and site content fragments that support the public brand presentation.</p>
+  </div>
+  <div class="toolbar">
+    {% if user|can_write:'content' %}<a class="btn btn-primary" href="{% url 'studio:content_create' %}">Add New</a>{% endif %}
+  </div>
+</div>
+
+<section class="card">
+  <div class="section-head">
+    <div>
+      <span class="card-kicker">Content Records</span>
+      <h3>Reusable content sections</h3>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Section</th><th>Title</th><th>Visible</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for item in items %}
+        <tr><td>{{ item.section }}</td><td>{{ item.title }}</td><td><span class="badge">{% if item.is_visible %}Visible{% else %}Hidden{% endif %}</span></td><td class="actions"><a class="btn btn-sm btn-outline" href="{% url 'studio:content_edit' item.id %}">Edit</a><form method="post" action="{% url 'studio:content_delete' item.id %}">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Delete</button></form></td></tr>
+        {% empty %}<tr><td colspan="4">No records found.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

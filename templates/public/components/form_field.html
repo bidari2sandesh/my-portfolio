@@ -1,0 +1,44 @@
+{% if field %}
+  {% if field.is_hidden %}
+    {{ field }}
+  {% elif field.field.widget.input_type == 'checkbox' %}
+    <div class="form-field{% if wide %} form-field--wide{% endif %}{% if field.errors %} has-error{% endif %}">
+      <label class="choice-toggle" for="{{ field.id_for_label }}">
+        {{ field }}
+        <span>{{ label|default:field.label }}</span>
+      </label>
+      {% if help_text %}<div class="field-help">{{ help_text }}</div>{% elif field.help_text %}<div class="field-help">{{ field.help_text }}</div>{% endif %}
+      {% if field.errors %}<div class="field-error">{{ field.errors|join:', ' }}</div>{% endif %}
+    </div>
+  {% elif field.name == 'permissions' %}
+    <div class="form-field form-field--wide{% if field.errors %} has-error{% endif %}">
+      <label>{{ label|default:field.label }}</label>
+      <div class="choice-grid">{{ field }}</div>
+      {% if help_text %}<div class="field-help">{{ help_text }}</div>{% elif field.help_text %}<div class="field-help">{{ field.help_text }}</div>{% endif %}
+      {% if field.errors %}<div class="field-error">{{ field.errors|join:', ' }}</div>{% endif %}
+    </div>
+  {% elif field.field.widget.input_type == 'file' %}
+    <div class="form-field{% if wide %} form-field--wide{% endif %}{% if field.errors %} has-error{% endif %}">
+      <label for="{{ field.id_for_label }}">{{ label|default:field.label }}</label>
+      {{ field }}
+      {% if help_text %}<div class="field-help">{{ help_text }}</div>{% elif field.help_text %}<div class="field-help">{{ field.help_text }}</div>{% endif %}
+      {% if field.errors %}<div class="field-error">{{ field.errors|join:', ' }}</div>{% endif %}
+    </div>
+  {% else %}
+    <div class="form-field{% if wide or field.field.widget.input_type == 'textarea' %} form-field--wide{% endif %}{% if field.errors %} has-error{% endif %}">
+      <label for="{{ field.id_for_label }}">{{ label|default:field.label }}</label>
+      <div class="input-shell{% if password_toggle and field.field.widget.input_type == 'password' %} input-shell--password{% endif %}">
+        {{ field }}
+        {% if password_toggle and field.field.widget.input_type == 'password' %}
+          <button class="auth-password-toggle" type="button" data-password-toggle aria-label="Show password">Show</button>
+        {% endif %}
+      </div>
+      {% if help_text %}
+        <div class="field-help">{{ help_text }}</div>
+      {% elif field.help_text %}
+        <div class="field-help">{{ field.help_text }}</div>
+      {% endif %}
+      {% if field.errors %}<div class="field-error">{{ field.errors|join:', ' }}</div>{% endif %}
+    </div>
+  {% endif %}
+{% endif %}

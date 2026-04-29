@@ -1,0 +1,388 @@
+{% load static %}
+{% load studio_tags %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    document.documentElement.setAttribute("data-theme", "light");
+    try { window.localStorage.setItem("site-theme", "light"); } catch (error) {}
+  </script>
+  <title>{% block title %}Dashboard{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}" />
+  {% block extra_css %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/ui_refresh.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/wedding_system.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/brand_theme.css' %}" />
+  {% include 'includes/theme_tokens.html' %}
+  <style>
+    :root {
+      --radius-xs: var(--button-radius);
+      --radius-sm: calc(var(--button-radius) + 4px);
+      --radius-md: calc(var(--button-radius) + 8px);
+    }
+
+    body {
+      font-family: var(--font-body, var(--body-font));
+      font-size: var(--base-font-size);
+      line-height: var(--line-height);
+      font-weight: var(--body-weight);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    .display-heading,
+    .section-title,
+    .brand__copy strong,
+    .dashboard-brand__copy strong {
+      font-family: var(--font-heading, var(--heading-font));
+      font-weight: var(--heading-weight);
+    }
+
+    .dashboard-sidebar a,
+    .dashboard-breadcrumb,
+    .dashboard-sidebar__label,
+    [data-tab-trigger] {
+      font-family: var(--font-menu, var(--menu-font));
+    }
+
+    button,
+    .btn,
+    .badge,
+    .portal-pill,
+    .delivery-badge {
+      font-family: var(--font-button, var(--button-font));
+    }
+
+    input,
+    select,
+    textarea,
+    label {
+      font-family: var(--font-form, var(--form-font));
+    }
+  </style>
+</head>
+<body class="dashboard-body" data-page-root>
+  <div class="page-loader page-loader--dashboard" data-page-loader>
+    <div class="page-loader__shell">
+      <div class="page-loader__crest"></div>
+      <div class="page-loader__copy">
+        <span>Opening studio workspace</span>
+        <strong>{{ site_settings.website_name|default:'Eternal Vows Studio' }}</strong>
+      </div>
+      <div class="page-loader__line"></div>
+    </div>
+  </div>
+
+  <div class="site-progress site-progress--dashboard" aria-hidden="true">
+    <span data-scroll-progress></span>
+  </div>
+
+  <div class="dashboard-app">
+    <aside class="dashboard-sidebar" data-dashboard-sidebar>
+      <div class="dashboard-sidebar__top">
+        <a class="dashboard-brand" href="{% url 'studio:dashboard' %}">
+          <span class="dashboard-brand__mark" aria-hidden="true">V</span>
+          <span class="dashboard-brand__copy">
+            <strong>{{ site_settings.website_name|default:'Eternal Vows Studio' }}</strong>
+            <small>Studio Operations Suite</small>
+          </span>
+        </a>
+        <button class="icon-button icon-button--ghost dashboard-sidebar__close" type="button" data-dashboard-close aria-label="Close menu">
+          &times;
+        </button>
+      </div>
+
+      <div class="dashboard-sidebar__intro">
+        <span class="dashboard-sidebar__eyebrow">Wedding Control Room</span>
+        <p>Manage bookings, films, galleries, private delivery, publishing, inquiries, and brand presentation from one refined workspace.</p>
+      </div>
+
+      <div class="dashboard-profile">
+        <div class="dashboard-profile__avatar{% if request.user.profile_photo_display_url %} dashboard-profile__avatar--image{% endif %}">
+          {% if request.user.profile_photo_display_url %}
+            <img src="{{ request.user.profile_photo_display_url }}" alt="{{ request.user.display_name }}">
+          {% else %}
+            {{ request.user.display_name|slice:":1"|default:"A" }}
+          {% endif %}
+        </div>
+        <div class="dashboard-profile__meta">
+          <strong>{{ request.user.display_name }}</strong>
+          <span>
+            {% if request.user.is_superuser %}
+              Super Admin
+            {% elif request.user.role %}
+              {{ request.user.role.name }}
+            {% else %}
+              Team Member
+            {% endif %}
+          </span>
+        </div>
+      </div>
+
+      <div class="dashboard-sidebar__section">
+        <p class="dashboard-sidebar__label">Overview</p>
+        {% if user|can_access:'dashboard' %}
+          <a class="{% active_url 'studio:dashboard' 'studio:admin_dashboard' 'studio:staff_dashboard' %}" href="{% url 'studio:dashboard' %}">
+            <span class="dashboard-nav__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 13.5L12 5l8 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 11.5V19h9v-7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span>Dashboard</span>
+          </a>
+        {% endif %}
+        {% if user|can_access:'bookings' %}
+          <a class="{% active_url 'studio:booking_list' 'studio:booking_edit' %}" href="{% url 'studio:booking_list' %}">
+            <span class="dashboard-nav__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="14" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M8 4v4M16 4v4M4 10h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <span>Bookings</span>
+          </a>
+        {% endif %}
+        {% if user|can_access:'inquiries' %}
+          <a class="{% active_url 'studio:inquiry_list' 'studio:inquiry_edit' %}" href="{% url 'studio:inquiry_list' %}">
+            <span class="dashboard-nav__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M7 18h10a4 4 0 0 0 4-4V9a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v5a4 4 0 0 0 4 4Z" stroke="currentColor" stroke-width="1.8"/><path d="m7 9 5 4 5-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span>Enquiries</span>
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="dashboard-sidebar__section">
+        <p class="dashboard-sidebar__label">Studio Library</p>
+        {% if user|can_access:'gallery' %}
+          <a class="{% active_url 'studio:gallery_list' 'studio:gallery_create' 'studio:gallery_edit' %}" href="{% url 'studio:gallery_list' %}">
+            <span class="dashboard-nav__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="3" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="10" r="1.5" fill="currentColor"/><path d="m6 17 4.5-4.5 3 3L16 13l2 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span>Gallery</span>
+          </a>
+        {% endif %}
+        {% if user|can_access:'videos' %}
+          <a class="{% active_url 'studio:video_list' 'studio:video_create' 'studio:video_edit' %}" href="{% url 'studio:video_list' %}">
+            <span class="dashboard-nav__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="11" height="12" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="m15 10 5-3v10l-5-3" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </span>
+            <span>Films</span>
+          </a>
+        {% endif %}
+        {% if user|can_access:'services' %}
+          <a class="{% active_url 'studio:service_list' 'studio:service_create' 'studio:service_edit' %}" href="{% url 'studio:service_list' %}">
+            <span class="dashboard-nav__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M8 6.5c0 2.8 1.9 5.5 4 7.4 2.1-1.9 4-4.6 4-7.4A4 4 0 0 0 12 3a4 4 0 0 0-4 3.5Z" stroke="currentColor" stroke-width="1.8"/><path d="M12 14v7M9 19h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <span>Services</span>
+          </a>
+        {% endif %}
+        {% if user|can_access:'packages' %}
+          <a class="{% active_url 'studio:package_list' 'studio:package_create' 'studio:package_edit' %}" href="{% url 'studio:package_list' %}">
+            <span class="dashboard-nav__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 4.5 7v10L12 21l7.5-4V7L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 7 12 11l7.5-4M12 11v10" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </span>
+            <span>Packages</span>
+          </a>
+        {% endif %}
+        {% if user|can_access:'content' %}
+          <a class="{% active_url 'studio:content_list' 'studio:content_create' 'studio:content_edit' %}" href="{% url 'studio:content_list' %}">
+            <span class="dashboard-nav__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4.5" width="14" height="15" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <span>Content</span>
+          </a>
+        {% endif %}
+        {% if user|can_access:'media' %}
+          <a class="{% active_url 'studio:media_list' 'studio:media_create' 'studio:media_edit' %}" href="{% url 'studio:media_list' %}">
+            <span class="dashboard-nav__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h4A2.5 2.5 0 0 1 13 7.5v9A2.5 2.5 0 0 1 10.5 19h-4A2.5 2.5 0 0 1 4 16.5v-9ZM13 9l6-2v10l-6-2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </span>
+            <span>Media</span>
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="dashboard-sidebar__section">
+        <p class="dashboard-sidebar__label">Business Operations</p>
+        {% if user|can_access:'website_builder' %}
+          <a class="{% active_url 'studio:cms_page_list' 'studio:cms_page_create' 'studio:cms_page_edit' 'studio:cms_menu_list' 'studio:cms_menu_create' 'studio:cms_menu_edit' 'studio:cms_revision_list' %}" href="{% url 'studio:cms_page_list' %}">
+            <span class="dashboard-nav__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v11A2.5 2.5 0 0 1 17 20H7a2.5 2.5 0 0 1-2.5-2.5v-11Z" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <span>Website Builder</span>
+          </a>
+        {% endif %}
+        {% if user|can_access:'payments' %}
+          <a class="{% active_url 'payments:dashboard' 'payments:event_list' 'payments:event_detail' 'payments:ledger' 'payments:reports' %}" href="{% url 'payments:dashboard' %}">
+            <span class="dashboard-nav__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M16 7.5c0-1.7-1.8-3-4-3s-4 1.3-4 3 1.8 3 4 3 4 1.3 4 3-1.8 3-4 3-4-1.3-4-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span>Payments</span>
+          </a>
+        {% endif %}
+        {% if user|can_access:'face_delivery' %}
+          <a class="{% active_url 'face_delivery:dashboard' 'face_delivery:event_list' 'face_delivery:event_detail' 'face_delivery:access_edit' 'face_delivery:photo_upload' %}" href="{% url 'face_delivery:dashboard' %}">
+            <span class="dashboard-nav__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M8 10a4 4 0 0 1 8 0v4a4 4 0 0 1-8 0v-4Z" stroke="currentColor" stroke-width="1.8"/><path d="M5 12h2M17 12h2M12 5V3M8.5 18.5 7 20M15.5 18.5 17 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <span>AI Delivery</span>
+          </a>
+        {% endif %}
+        {% if user|can_access:'staff' %}
+          <a class="{% active_url 'studio:staff_list' 'studio:staff_create' 'studio:staff_edit' 'studio:staff_reset_password' %}" href="{% url 'studio:staff_list' %}">
+            <span class="dashboard-nav__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 18a4.5 4.5 0 0 1 9 0M16.5 7.5h4M18.5 5.5v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <span>Team</span>
+          </a>
+        {% endif %}
+        {% if user|can_access:'settings' %}
+          <a class="{% active_url 'studio:settings' 'studio:social_create' 'studio:social_edit' %}" href="{% url 'studio:settings' %}">
+            <span class="dashboard-nav__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 1 0 12 8.5Z" stroke="currentColor" stroke-width="1.8"/><path d="M19 12a7 7 0 0 0-.1-1.1l2-1.5-2-3.4-2.4 1a7.6 7.6 0 0 0-1.9-1.1L14.3 3h-4.6l-.3 2.9a7.6 7.6 0 0 0-1.9 1.1l-2.4-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .7.1 1.1l-2 1.5 2 3.4 2.4-1c.6.5 1.2.8 1.9 1.1l.3 2.9h4.6l.3-2.9c.7-.3 1.3-.6 1.9-1.1l2.4 1 2-3.4-2-1.5c.1-.4.1-.7.1-1.1Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+            </span>
+            <span>Settings</span>
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="dashboard-sidebar__footer">
+        <a href="{% url 'studio:home' %}">
+          <span class="dashboard-nav__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 13.5L12 5l8 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 11.5V19h9v-7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span>View Website</span>
+        </a>
+        <a class="{% active_url 'payments:my_records' %}" href="{% url 'payments:my_records' %}">
+          <span class="dashboard-nav__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M16 7.5c0-1.7-1.8-3-4-3s-4 1.3-4 3 1.8 3 4 3 4 1.3 4 3-1.8 3-4 3-4-1.3-4-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span>My Payouts</span>
+        </a>
+        <a class="{% active_url 'studio:profile' 'studio:password_change' %}" href="{% url 'studio:profile' %}">
+          <span class="dashboard-nav__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 19a6.5 6.5 0 0 1 13 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </span>
+          <span>Profile</span>
+        </a>
+        <a href="{% url 'studio:logout' %}">
+          <span class="dashboard-nav__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M10 7V5.5A2.5 2.5 0 0 1 12.5 3h4A2.5 2.5 0 0 1 19 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-4A2.5 2.5 0 0 1 10 18.5V17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m15 12-7 0M11 9l-3 3 3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span>Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <button class="dashboard-backdrop" type="button" data-dashboard-backdrop aria-label="Close navigation"></button>
+
+    <div class="dashboard-main">
+      <div class="dashboard-topbar">
+        <div class="dashboard-topbar__left">
+          <button class="icon-button icon-button--ghost dashboard-topbar__toggle" type="button" data-dashboard-toggle aria-label="Open menu">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <div class="dashboard-topbar__copy">
+            <div class="dashboard-breadcrumb">Studio <span>{{ dashboard_role|default:"Workspace" }}</span></div>
+            <strong>{{ site_settings.website_name|default:'Eternal Vows Studio' }}</strong>
+            <p>Quietly track bookings, galleries, payments, and delivery updates from one polished workspace.</p>
+          </div>
+        </div>
+
+        <div class="dashboard-topbar__right">
+          <div
+            class="dashboard-notify"
+            data-dashboard-notify
+            data-notifications-endpoint="{% url 'studio:notifications_api' %}"
+            data-notifications-read-endpoint="{% url 'studio:notifications_read_api' %}"
+            data-notifications-view-all="{% url 'studio:notification_center' %}"
+            data-notifications-poll="12000"
+          >
+            <button
+              class="dashboard-notify__trigger"
+              type="button"
+              data-dashboard-notify-toggle
+              aria-expanded="false"
+              aria-controls="dashboard-notify-panel"
+              aria-label="Open notifications"
+            >
+              <span class="dashboard-notify__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2.75a5.75 5.75 0 0 0-5.75 5.75v3.12l-1.86 2.33a1.75 1.75 0 0 0 1.37 2.84h12.48a1.75 1.75 0 0 0 1.37-2.84l-1.86-2.33V8.5A5.75 5.75 0 0 0 12 2.75Zm0 18.5a2.7 2.7 0 0 0 2.65-2.15H9.35A2.7 2.7 0 0 0 12 21.25Z"/>
+                </svg>
+              </span>
+              <span class="dashboard-notify__badge" data-dashboard-notify-count hidden>0</span>
+            </button>
+
+            <section
+              class="dashboard-notify__panel"
+              id="dashboard-notify-panel"
+              data-dashboard-notify-panel
+              aria-hidden="true"
+            >
+              <div class="dashboard-notify__panel-head">
+                <div class="dashboard-notify__panel-copy">
+                  <strong>Notifications</strong>
+                  <span>Fresh wedding studio updates and gentle reminders.</span>
+                </div>
+                <button class="dashboard-notify__mark-all" type="button" data-dashboard-notify-mark-all>
+                  Mark all as read
+                </button>
+              </div>
+
+              <div class="dashboard-notify__loading" data-dashboard-notify-loading hidden aria-live="polite">
+                <span class="dashboard-notify__spinner" aria-hidden="true"></span>
+              </div>
+
+              <div class="dashboard-notify__list" data-dashboard-notify-list>
+                <div class="dashboard-notify__empty">
+                  <span class="dashboard-notify__empty-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2.75a5.75 5.75 0 0 0-5.75 5.75v3.12l-1.86 2.33a1.75 1.75 0 0 0 1.37 2.84h12.48a1.75 1.75 0 0 0 1.37-2.84l-1.86-2.33V8.5A5.75 5.75 0 0 0 12 2.75Zm0 18.5a2.7 2.7 0 0 0 2.65-2.15H9.35A2.7 2.7 0 0 0 12 21.25Z"/>
+                    </svg>
+                  </span>
+                  <strong>No new notifications &#10024;</strong>
+                </div>
+              </div>
+
+              <div class="dashboard-notify__footer">
+                <a class="dashboard-notify__view-all" href="{% url 'studio:notification_center' %}" data-dashboard-notify-view-all>
+                  View all notifications
+                </a>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast-stack toast-stack--dashboard" aria-live="polite" aria-atomic="true">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="toast toast--{{ message.tags|default:'info' }}" data-toast>
+              <div class="toast__content">
+                <strong>{{ message.tags|default:'Notice'|title }}</strong>
+                <span>{{ message }}</span>
+              </div>
+              <button class="toast__close" type="button" data-dismiss-alert aria-label="Dismiss message">&times;</button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      <main class="dashboard-content" data-page-transition>
+        {% block dashboard_content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="{% static 'js/animations.js' %}"></script>
+  <script src="{% static 'js/wedding_ui.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

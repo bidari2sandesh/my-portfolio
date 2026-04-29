@@ -1,0 +1,55 @@
+{% extends 'base_public.html' %}
+{% block title %}Testimonials{% endblock %}
+{% block content %}
+<section class="page-banner">
+  <div class="container page-banner__grid">
+    <div class="page-intro">
+      <span class="section-kicker">Love Notes</span>
+      <h1>Couples remember the feeling of the experience just as deeply as the final gallery.</h1>
+      <p class="section-subtitle">Thoughtful praise from couples and families reinforces the warmth, polish, and confidence behind every celebration we shape.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="testimonial-grid testimonial-grid--full">
+      {% for item in testimonials %}
+        {% include 'public/components/testimonial_card.html' with item=item %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--cream">
+  <div class="container">
+    <div class="split-layout split-layout--reverse">
+      <div class="showcase-grid showcase-grid--compact">
+        {% for item in gallery_items %}
+          {% include 'public/components/gallery_card.html' with item=item image_url=item.media_link %}
+        {% endfor %}
+      </div>
+      <div class="accent-panel">
+        <span class="section-kicker">Ready To Join Them?</span>
+        <h2>Move from inspiration to inquiry with a clearer, more confidence-building call to action.</h2>
+        <p>Let these stories guide you from inspiration into packages, planning, and a booking experience that feels reassuring from the first click.</p>
+        <div class="cluster">
+          <a class="btn btn-primary" href="{% url 'studio:contact' %}">Check Availability</a>
+          <a class="btn btn-secondary" href="{% url 'studio:packages' %}">View Collections</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--sage">
+  <div class="container">
+    {% include 'public/components/section_header.html' with kicker='Recommended Collections' title='Explore premium packages while the trust is still fresh.' subtitle='Compare collections designed to keep the next step clear, calm, and beautifully considered.' center=True %}
+    <div class="package-grid package-grid--compact">
+      {% for item in packages %}
+        {% include 'public/components/package_card.html' with item=item %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

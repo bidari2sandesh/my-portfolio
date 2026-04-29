@@ -1,0 +1,32 @@
+{% extends 'base_dashboard.html' %}
+{% load studio_tags %}
+{% block dashboard_content %}
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Inquiries</span>
+    <h1>Lead and inquiry management</h1>
+    <p class="subtle">Review incoming contact requests, update statuses, and respond from a cleaner admin workflow.</p>
+  </div>
+</div>
+<form method="get" class="search-row">
+  <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search inquiries" />
+  <select name="status"><option value="">Status</option><option value="unread" {% if request.GET.status == 'unread' %}selected{% endif %}>Unread</option><option value="read" {% if request.GET.status == 'read' %}selected{% endif %}>Read</option><option value="replied" {% if request.GET.status == 'replied' %}selected{% endif %}>Replied</option></select>
+  <select name="inquiry_type"><option value="">Type</option>{% for v,l in event_choices %}<option value="{{ v }}" {% if request.GET.inquiry_type == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <button class="btn btn-primary" type="submit">Filter</button>
+  <a class="btn btn-outline" href="{% url 'studio:inquiry_list' %}">Reset</a>
+</form>
+<section class="card">
+  <div class="section-head">
+    <div>
+      <span class="card-kicker">Inquiry Records</span>
+      <h3>Incoming contact requests</h3>
+    </div>
+  </div>
+  <div class="table-wrap">
+  <table><thead><tr><th>Name</th><th>Type</th><th>Status</th><th>Message</th><th>Actions</th></tr></thead><tbody>
+  {% for item in items %}
+  <tr><td>{{ item.name }}<br><small>{{ item.email }}</small></td><td>{{ item.get_inquiry_type_display }}</td><td><span class="badge">{{ item.get_status_display }}</span></td><td>{{ item.message|truncatechars:70 }}</td><td class="actions">{% if user|can_write:'inquiries' %}<a class="btn btn-sm btn-outline" href="{% url 'studio:inquiry_edit' item.id %}">Reply/Update</a><form method="post" action="{% url 'studio:inquiry_delete' item.id %}">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Delete</button></form>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5">No inquiries found.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

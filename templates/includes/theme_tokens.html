@@ -1,0 +1,7 @@
+<style id="global-theme-tokens">
+  :root {
+    {% for name, value in theme_tokens.items %}
+      {{ name }}: {{ value }};
+    {% endfor %}
+  }
+</style>

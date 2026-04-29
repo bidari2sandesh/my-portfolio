@@ -1,0 +1,29 @@
+{% extends 'base_dashboard.html' %}
+{% load studio_tags %}
+{% block dashboard_content %}
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Gallery</span>
+    <h1>Portfolio gallery management</h1>
+    <p class="subtle">Control the stories, categories, and visibility states that shape the public wedding showcase.</p>
+  </div>
+  <div class="toolbar">
+    {% if user|can_write:'gallery' %}<a class='btn btn-primary' href='{% url 'studio:gallery_create' %}'>Add New</a>{% endif %}
+  </div>
+</div>
+
+<section class="card">
+  <div class="section-head">
+    <div>
+      <span class="card-kicker">Gallery Records</span>
+      <h3>Portfolio items</h3>
+    </div>
+  </div>
+  <div class='table-wrap'>
+  <table><thead><tr><th>Title</th><th>Category</th><th>Visible</th><th>Actions</th></tr></thead><tbody>
+  {% for item in items %}
+  <tr><td>{{ item.title }}</td><td>{{ item.get_category_display }}</td><td><span class="badge">{% if item.is_visible %}Visible{% else %}Hidden{% endif %}</span></td><td class='actions'><a class='btn btn-sm btn-outline' href='{% url 'studio:gallery_edit' item.id %}'>Edit</a><form method='post' action='{% url 'studio:gallery_delete' item.id %}'>{% csrf_token %}<button class='btn btn-sm btn-danger' type='submit'>Delete</button></form></td></tr>
+  {% empty %}<tr><td colspan='4'>No records found.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

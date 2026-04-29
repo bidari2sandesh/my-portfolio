@@ -1,0 +1,65 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Website Builder</span>
+    <h1>Header, footer, and utility menus</h1>
+    <p class="subtle">Control public navigation from one place. Menus support page links, named routes, direct URLs, nested items, visibility states, and duplication.</p>
+  </div>
+  <div class="toolbar">
+    <a class="btn btn-outline" href="{% url 'studio:cms_page_list' %}">Pages</a>
+    <a class="btn btn-outline" href="{% url 'studio:cms_revision_list' %}">Revisions</a>
+    <a class="btn btn-primary" href="{% url 'studio:cms_menu_create' %}">Create Menu</a>
+  </div>
+</div>
+
+<section class="card">
+  <div class="section-head">
+    <div>
+      <span class="card-kicker">Navigation Menus</span>
+      <h3>Editable menu collections</h3>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Location</th>
+          <th>Items</th>
+          <th>Active</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>
+              <strong>{{ item.name }}</strong>
+              <div class="builder-muted">{{ item.slug }}</div>
+            </td>
+            <td><span class="badge">{{ item.get_location_display }}</span></td>
+            <td>{{ item.items.count }}</td>
+            <td>{% if item.is_active %}<span class="badge">Active</span>{% else %}<span class="badge">Inactive</span>{% endif %}</td>
+            <td class="actions">
+              <a class="btn btn-sm btn-outline" href="{% url 'studio:cms_menu_edit' item.pk %}">Edit</a>
+              <form method="post" action="{% url 'studio:cms_menu_duplicate' item.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline" type="submit">Duplicate</button>
+              </form>
+              <form method="post" action="{% url 'studio:cms_menu_delete' item.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5">No menus are available yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

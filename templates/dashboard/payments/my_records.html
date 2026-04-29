@@ -1,0 +1,69 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+{% load payment_tags %}
+{% load studio_tags %}
+{% block title %}My Payouts{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/payments.css' %}" />{% endblock %}
+{% block dashboard_content %}
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Self View</span>
+    <h1>My Payment Records</h1>
+    <p class="subtle">This page shows the assignments and payout records connected to your staff account.</p>
+  </div>
+  <div class="toolbar">
+    {% if user|can_access:'payments' %}<a class="btn" href="{% url 'payments:dashboard' %}">Payment Dashboard</a>{% endif %}
+  </div>
+</div>
+
+<div class="content-grid">
+  <section class="section-card">
+    <div class="section-head">
+      <h3>Assigned Events</h3>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Client</th><th>Event</th><th>Role</th><th>Agreed</th><th>Paid</th><th>Due</th></tr></thead>
+        <tbody>
+          {% for item in assignments %}
+            <tr>
+              <td>{{ item.event.client_name }}</td>
+              <td>{{ item.event.get_event_type_display }} / {{ item.event.event_date }}</td>
+              <td>{{ item.get_role_display }}</td>
+              <td>{{ item.agreed_amount|money }}</td>
+              <td>{{ item.total_paid|money }}</td>
+              <td>{{ item.remaining_due|money }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6">You do not have any linked payment assignments yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section-card">
+    <div class="section-head">
+      <h3>Payout History</h3>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Client</th><th>Amount</th><th>Method</th><th>Voucher</th></tr></thead>
+        <tbody>
+          {% for item in payments %}
+            <tr>
+              <td>{{ item.payment_date }}</td>
+              <td>{{ item.assignment.event.client_name }}</td>
+              <td>{{ item.amount|money }}</td>
+              <td>{{ item.get_payment_method_display }}</td>
+              <td><a class="btn btn-sm" href="{% url 'payments:staff_payment_voucher' item.id %}">Voucher</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5">No payout history is available for your account yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

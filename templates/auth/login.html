@@ -1,0 +1,90 @@
+{% extends 'base_public.html' %}
+{% load static %}
+{% block title %}{{ title|default:'Login' }}{% endblock %}
+{% block body_class %}body--auth{% if auth_mode == 'login' %} body--auth-login{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/client_portal.css' %}" />{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <div class="container auth-shell">
+    <div class="auth-layout-card{% if auth_mode == 'login' %} auth-layout-card--centered{% endif %}">
+      {% if auth_mode != 'login' %}
+        <div class="auth-layout-card__copy">
+          {% if kicker %}<span class="section-kicker">{{ kicker }}</span>{% endif %}
+          <h1 class="auth-layout-card__title">{{ title|default:'Login' }}</h1>
+          {% if subtitle %}<p class="auth-layout-card__subtitle">{{ subtitle }}</p>{% endif %}
+          {% if auth_note %}<p class="auth-layout-card__note">{{ auth_note }}</p>{% endif %}
+
+          <div class="auth-value-grid">
+            {% if role_cards %}
+              {% for card in role_cards %}
+                <article class="auth-value-card">
+                  <strong>{{ card.title }}</strong>
+                  <span>{{ card.copy }}</span>
+                </article>
+              {% endfor %}
+            {% else %}
+              <article class="auth-value-card">
+                <strong>Fast access</strong>
+                <span>Clean login flow with better readability and lightweight motion.</span>
+              </article>
+              <article class="auth-value-card">
+                <strong>Unified control</strong>
+                <span>Use the same secure entry point for staff, admin, and client workflows.</span>
+              </article>
+            {% endif %}
+          </div>
+
+          <div class="auth-support-links auth-support-links--inline">
+            <a href="{% url 'studio:home' %}">Back to homepage</a>
+            <a href="{% url 'face_delivery:client_login' %}">Client gallery</a>
+            <a href="{% url 'studio:signup' %}">Create account</a>
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="auth-layout-card__form">
+        <div class="auth-layout-card__form-head{% if auth_mode == 'login' %} auth-layout-card__form-head--centered{% endif %}">
+          {% if auth_mode == 'login' %}
+            {% if kicker %}<span class="section-kicker">{{ kicker }}</span>{% endif %}
+            <h1 class="auth-layout-card__title auth-layout-card__title--compact">{{ title|default:'Login' }}</h1>
+          {% else %}
+            <span class="card-kicker">Secure Access</span>
+            <h2>{{ submit_label|default:'Continue' }}</h2>
+            <p>Sign in to continue into the wedding planning, media delivery, and studio management experience.</p>
+          {% endif %}
+        </div>
+
+        <form method="post" class="portal-form auth-form-grid">
+          {% csrf_token %}
+          {% if next and auth_mode == 'login' %}
+            <input type="hidden" name="next" value="{{ next }}">
+          {% endif %}
+
+          {% if form.non_field_errors %}
+            <div class="field-error field-error--block">{{ form.non_field_errors|join:', ' }}</div>
+          {% endif %}
+
+          {% for field in form.hidden_fields %}
+            {{ field }}
+          {% endfor %}
+
+          {% for field in form.visible_fields %}
+            {% include 'public/components/form_field.html' with field=field password_toggle=True %}
+          {% endfor %}
+
+          <button class="btn btn-primary auth-submit" type="submit">{{ submit_label|default:'Continue' }}</button>
+        </form>
+
+        <div class="auth-divider"><span>Need another route?</span></div>
+
+        <div class="auth-support-links">
+          {% for link in support_links %}
+            <a href="{{ link.url }}">{{ link.label }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/auth.js' %}"></script>{% endblock %}

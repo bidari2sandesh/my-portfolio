@@ -1,0 +1,62 @@
+{% load static %}
+{% load payment_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Printable Payment Report</title>
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/payments.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/brand_theme.css' %}" />
+  {% include 'includes/theme_tokens.html' %}
+</head>
+<body class="print-page">
+  <div class="print-actions">
+    <a class="btn" href="{% url 'payments:reports' %}?{{ request.GET.urlencode }}">Back</a>
+    <button class="btn btn-primary" type="button" data-print-action>Print / Save PDF</button>
+  </div>
+  <div class="print-shell">
+    <h1 class="print-title">Payment Report Summary</h1>
+    <p class="print-meta">Generated on {% now "Y-m-d H:i" %} for the selected payment filters.</p>
+    <div class="print-grid">
+      <div class="print-card"><div>Client Receivable</div><div class="metric-value">{{ total_client_receivable|money }}</div></div>
+      <div class="print-card"><div>Collected</div><div class="metric-value">{{ total_received_from_clients|money }}</div></div>
+      <div class="print-card"><div>Profit Estimate</div><div class="metric-value">{{ total_profit_estimate|money }}</div></div>
+      <div class="print-card"><div>Pending Team Pay</div><div class="metric-value">{{ total_staff_payable|money }}</div></div>
+    </div>
+
+    <h2>Client Due Report</h2>
+    <table>
+      <thead><tr><th>Client</th><th>Event Date</th><th>Payable</th><th>Received</th><th>Due</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for item in client_due_report %}
+          <tr><td>{{ item.client_name }}</td><td>{{ item.event.event_date }}</td><td>{{ item.final_payable_amount|money }}</td><td>{{ item.total_received|money }}</td><td>{{ item.remaining_due|money }}</td><td>{{ item.get_payment_status_display }}</td></tr>
+        {% empty %}<tr><td colspan="6">No client dues.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Staff Due Report</h2>
+    <table>
+      <thead><tr><th>Payee</th><th>Client</th><th>Role</th><th>Agreed</th><th>Paid</th><th>Due</th></tr></thead>
+      <tbody>
+        {% for item in staff_due_report %}
+          <tr><td>{{ item.payee_name }}</td><td>{{ item.event.client_name }}</td><td>{{ item.get_role_display }}</td><td>{{ item.agreed_amount|money }}</td><td>{{ item.total_paid|money }}</td><td>{{ item.remaining_due|money }}</td></tr>
+        {% empty %}<tr><td colspan="6">No staff dues.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Monthly Income Vs Expense</h2>
+    <table>
+      <thead><tr><th>Month</th><th>Income</th><th>Expense</th><th>Net</th></tr></thead>
+      <tbody>
+        {% for item in monthly_income_vs_expense %}
+          <tr><td>{{ item.month|date:"F Y" }}</td><td>{{ item.income|default:0|money }}</td><td>{{ item.expense|default:0|money }}</td><td>{{ item.income|default:0|sub:item.expense|default:0|money }}</td></tr>
+        {% empty %}<tr><td colspan="4">No monthly totals yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <script src="{% static 'js/animations.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+{% load payment_tags %}
+{% block title %}Event Payment Detail{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/payments.css' %}" />{% endblock %}
+{% block dashboard_content %}
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Event Finance Timeline</span>
+    <h1>{{ event.client_name }} / {{ event.get_event_type_display }}</h1>
+    <p class="subtle">{{ event.event_date }} at {{ event.location }} | {{ event.email }} | {{ event.phone }}</p>
+  </div>
+  <div class="toolbar">
+    <a class="btn btn-primary" href="{% url 'payments:event_summary_edit' event.id %}">Edit Finance Setup</a>
+    <a class="btn" href="{% url 'payments:client_payment_add' event.id %}">Add Client Payment</a>
+    <a class="btn" href="{% url 'payments:staff_assignment_add' event.id %}">Assign Staff</a>
+    <a class="btn" href="{% url 'payments:expense_item_add' event.id %}">Add Expense</a>
+  </div>
+</div>
+
+<div class="cards">
+  <div class="stat-card metric-card"><span class="metric-label">Package Amount</span><span class="metric-value">{{ summary.package_amount|money }}</span><span class="metric-meta">Before discount</span></div>
+  <div class="stat-card metric-card"><span class="metric-label">Final Payable</span><span class="metric-value">{{ summary.final_payable_amount|money }}</span><span class="metric-meta">After discount {{ summary.discount_amount|money }}</span></div>
+  <div class="stat-card metric-card"><span class="metric-label">Collected</span><span class="metric-value">{{ summary.total_received|money }}</span><span class="metric-meta">Advance {{ summary.advance_received|money }}</span></div>
+  <div class="stat-card metric-card"><span class="metric-label">Client Due</span><span class="metric-value">{{ summary.remaining_due|money }}</span><span class="metric-meta">Status {{ summary.get_payment_status_display }}</span></div>
+  <div class="stat-card metric-card"><span class="metric-label">Paid Out</span><span class="metric-value">{{ summary.total_outgoing_paid|money }}</span><span class="metric-meta">Team + vendors already paid</span></div>
+  <div class="stat-card metric-card"><span class="metric-label">Estimated Profit</span><span class="metric-value">{{ summary.estimated_profit|money }}</span><span class="metric-meta">Based on committed outgoing</span></div>
+  <div class="stat-card metric-card"><span class="metric-label">Cash Balance</span><span class="metric-value">{{ summary.cash_balance|money }}</span><span class="metric-meta">Collected minus paid out</span></div>
+  <div class="stat-card metric-card"><span class="metric-label">Vendor Due</span><span class="metric-value">{{ vendor_due_total|money }}</span><span class="metric-meta">Expenses and rentals pending</span></div>
+</div>
+
+<div class="mini-stat-grid mini-stat-grid-spaced">
+  <div class="mini-stat"><span class="metric-label">Client Status</span><strong><span class="badge {{ summary.payment_status|status_class }}">{{ summary.get_payment_status_display }}</span></strong></div>
+  <div class="mini-stat"><span class="metric-label">Staff Payable</span><strong>{{ summary.total_staff_payable|money }}</strong></div>
+  <div class="mini-stat"><span class="metric-label">Expenses</span><strong>{{ summary.total_expense_amount|money }}</strong></div>
+  <div class="mini-stat"><span class="metric-label">Rentals</span><strong>{{ summary.total_rental_amount|money }}</strong></div>
+</div>
+
+<div class="content-grid">
+  <section class="section-card">
+    <div class="section-head">
+      <h3>Client Payments</h3>
+      <a class="btn btn-sm btn-primary" href="{% url 'payments:client_payment_add' event.id %}">Add Payment</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th><th>Received By</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for item in client_payments %}
+            <tr>
+              <td>{{ item.payment_date }}{% if item.is_advance %}<br><small>Advance</small>{% endif %}</td>
+              <td>{{ item.amount|money }}</td>
+              <td>{{ item.get_payment_method_display }}</td>
+              <td>{{ item.reference_number|default:'-' }}</td>
+              <td>{{ item.received_by.display_name|default:'-' }}</td>
+              <td class="actions">
+                <a class="btn btn-sm" href="{% url 'payments:client_payment_receipt' item.id %}">Receipt</a>
+                <a class="btn btn-sm" href="{% url 'payments:client_payment_edit' item.id %}">Edit</a>
+                <form method="post" action="{% url 'payments:client_payment_delete' item.id %}">{% csrf_token %}<button class="btn btn-sm" type="submit">Delete</button></form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6">No client payments recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section-card">
+    <div class="section-head">
+      <h3>Unified Ledger</h3>
+      <a class="btn btn-sm" href="{% url 'payments:ledger' %}">Open Ledger</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Source</th><th>Type</th><th>Amount</th><th>Reference</th></tr></thead>
+        <tbody>
+          {% for item in ledger_entries %}
+            <tr>
+              <td>{{ item.transaction_date }}</td>
+              <td>{{ item.get_source_type_display }}</td>
+              <td>{{ item.get_transaction_type_display }}</td>
+              <td class="{% if item.transaction_type == 'income' %}positive-text{% else %}negative-text{% endif %}">{{ item.amount|money }}</td>
+              <td>{{ item.reference_id|default:'-' }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5">No ledger entries have been generated yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<div class="content-grid">
+  <section class="section-card">
+    <div class="section-head">
+      <h3>Staff And Freelancer Payouts</h3>
+      <a class="btn btn-sm btn-primary" href="{% url 'payments:staff_assignment_add' event.id %}">Add Assignment</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Payee</th><th>Role</th><th>Agreed</th><th>Paid</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for item in staff_assignments %}
+            <tr>
+              <td>{{ item.payee_name }}{% if item.freelancer_contact %}<br><small>{{ item.freelancer_contact }}</small>{% endif %}
+                {% if item.payments.all %}
+                  <div class="pill-list">
+                    {% for payout in item.payments.all %}
+                      <a class="inline-pill" href="{% url 'payments:staff_payment_voucher' payout.id %}">{{ payout.payment_date }} / {{ payout.amount|money }}</a>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </td>
+              <td>{{ item.get_role_display }}</td>
+              <td>{{ item.agreed_amount|money }}</td>
+              <td>{{ item.total_paid|money }}</td>
+              <td>{{ item.remaining_due|money }}</td>
+              <td><span class="badge {{ item.payment_status|status_class }}">{{ item.get_payment_status_display }}</span></td>
+              <td class="actions">
+                <a class="btn btn-sm" href="{% url 'payments:staff_payment_add' item.id %}">Pay</a>
+                <a class="btn btn-sm" href="{% url 'payments:staff_assignment_edit' item.id %}">Edit</a>
+                <form method="post" action="{% url 'payments:staff_assignment_delete' item.id %}">{% csrf_token %}<button class="btn btn-sm" type="submit">Delete</button></form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7">No staff or freelancer assignments added yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section-card">
+    <div class="section-head">
+      <h3>Expenses And Rentals</h3>
+      <a class="btn btn-sm btn-primary" href="{% url 'payments:expense_item_add' event.id %}">Add Cost Item</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Item</th><th>Type</th><th>Total</th><th>Paid</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for item in expense_items %}
+            <tr>
+              <td>{{ item.item_name }}<br><small>{{ item.vendor_name|default:'-' }} / {{ item.get_category_display }}</small>
+                {% if item.payments.all %}
+                  <div class="pill-list">
+                    {% for payout in item.payments.all %}
+                      <span class="inline-pill">{{ payout.payment_date }} / {{ payout.amount|money }}</span>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </td>
+              <td>{{ item.get_entry_type_display }}</td>
+              <td>{{ item.amount|money }}</td>
+              <td>{{ item.paid_amount|money }}</td>
+              <td>{{ item.due_amount|money }}</td>
+              <td><span class="badge {{ item.payment_status|status_class }}">{{ item.get_payment_status_display }}</span></td>
+              <td class="actions">
+                <a class="btn btn-sm" href="{% url 'payments:expense_payment_add' item.id %}">Pay</a>
+                <a class="btn btn-sm" href="{% url 'payments:expense_item_edit' item.id %}">Edit</a>
+                <form method="post" action="{% url 'payments:expense_item_delete' item.id %}">{% csrf_token %}<button class="btn btn-sm" type="submit">Delete</button></form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7">No expense or rental items have been added yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<section class="section-card">
+  <div class="section-head">
+    <h3>Event Payment Timeline</h3>
+  </div>
+  {% if timeline_items %}
+    <div class="timeline">
+      {% for item in timeline_items %}
+        <div class="timeline-item {{ item.direction|direction_class }}">
+          <div class="timeline-date">{{ item.date }}</div>
+          <div>
+            <div class="timeline-title">{{ item.kind }} / {{ item.label }}</div>
+            <div class="timeline-copy">{{ item.method }}{% if item.reference %} | Ref: {{ item.reference }}{% endif %}{% if item.actor %} | By: {{ item.actor }}{% endif %}</div>
+            {% if item.note %}<div class="timeline-copy">{{ item.note }}</div>{% endif %}
+          </div>
+          <div class="timeline-amount">{{ item.amount|money }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">The event timeline will populate as soon as payments are recorded.</div>
+  {% endif %}
+</section>
+{% endblock %}

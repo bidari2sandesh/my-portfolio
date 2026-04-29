@@ -1,0 +1,14 @@
+<div class="section-head{% if center %} section-head--center{% endif %}">
+  <div class="page-intro{% if center %} page-intro--center{% endif %}">
+    {% if kicker %}<span class="section-kicker">{{ kicker }}</span>{% endif %}
+    <div class="section-head__body">
+      <h2>{{ title }}</h2>
+      {% if subtitle %}<p class="section-subtitle">{{ subtitle }}</p>{% endif %}
+    </div>
+  </div>
+  {% if action_url and action_label %}
+    <div class="section-head__actions">
+      <a class="btn {% if action_class %}{{ action_class }}{% else %}btn-secondary{% endif %}" href="{{ action_url }}">{{ action_label }}</a>
+    </div>
+  {% endif %}
+</div>

@@ -1,0 +1,197 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+{% load payment_tags %}
+{% block title %}Payments Dashboard{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/payments.css' %}" />{% endblock %}
+{% block dashboard_content %}
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Finance Control</span>
+    <h1>Payment Management</h1>
+    <p class="subtle">Track client collections, staff payouts, rentals, expenses, and profit signals from one place.</p>
+  </div>
+  <div class="toolbar">
+    <a class="btn btn-primary" href="{% url 'payments:event_list' %}">Event Finances</a>
+    <a class="btn" href="{% url 'payments:ledger' %}">Unified Ledger</a>
+    <a class="btn" href="{% url 'payments:reports' %}">Reports</a>
+  </div>
+</div>
+
+<section class="section-card filters-panel">
+  <div class="section-head">
+    <h3>Filter Overview</h3>
+  </div>
+  <form method="get" class="filters-grid">
+    <div class="span-2">
+      <label for="{{ filter_form.query.id_for_label }}">Search</label>
+      {{ filter_form.query }}
+    </div>
+    <div>
+      <label for="{{ filter_form.event.id_for_label }}">Event</label>
+      {{ filter_form.event }}
+    </div>
+    <div>
+      <label for="{{ filter_form.payment_status.id_for_label }}">Status</label>
+      {{ filter_form.payment_status }}
+    </div>
+    <div>
+      <label for="{{ filter_form.date_from.id_for_label }}">From</label>
+      {{ filter_form.date_from }}
+    </div>
+    <div>
+      <label for="{{ filter_form.date_to.id_for_label }}">To</label>
+      {{ filter_form.date_to }}
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" type="submit">Apply</button>
+      <a class="btn" href="{% url 'payments:dashboard' %}">Reset</a>
+    </div>
+  </form>
+</section>
+
+<div class="cards">
+  <div class="stat-card metric-card"><span class="metric-label">Total Client Receivable</span><span class="metric-value">{{ total_client_receivable|money }}</span><span class="metric-meta">Approved package value after discounts</span></div>
+  <div class="stat-card metric-card"><span class="metric-label">Received From Clients</span><span class="metric-value">{{ total_received_from_clients|money }}</span><span class="metric-meta">Cash already collected</span></div>
+  <div class="stat-card metric-card"><span class="metric-label">Total Staff Payable</span><span class="metric-value">{{ total_staff_payable|money }}</span><span class="metric-meta">Agreed internal and freelancer costs</span></div>
+  <div class="stat-card metric-card"><span class="metric-label">Paid To Staff</span><span class="metric-value">{{ total_paid_to_staff|money }}</span><span class="metric-meta">Completed payouts</span></div>
+  <div class="stat-card metric-card"><span class="metric-label">Event Expenses</span><span class="metric-value">{{ total_event_expenses|money }}</span><span class="metric-meta">Travel, food, editing, helpers</span></div>
+  <div class="stat-card metric-card"><span class="metric-label">Rental Cost</span><span class="metric-value">{{ total_rental_cost|money }}</span><span class="metric-meta">Camera, lens, light, decor, album</span></div>
+  <div class="stat-card metric-card"><span class="metric-label">Profit Estimate</span><span class="metric-value">{{ total_profit_estimate|money }}</span><span class="metric-meta">Payable amount minus committed outgoing</span></div>
+</div>
+
+<div class="content-grid">
+  <section class="section-card">
+    <div class="section-head">
+      <h3>Overdue Client Dues</h3>
+      <a class="btn btn-sm" href="{% url 'payments:reports' %}">Full Report</a>
+    </div>
+    {% if overdue_client_dues %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Client</th><th>Event</th><th>Due</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for item in overdue_client_dues %}
+              <tr>
+                <td><a href="{% url 'payments:event_detail' item.event_id %}">{{ item.client_name }}</a></td>
+                <td>{{ item.event.event_date }}</td>
+                <td>{{ item.remaining_due|money }}</td>
+                <td><span class="badge {{ item.payment_status|status_class }}">{{ item.get_payment_status_display }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">No overdue client balances right now.</div>
+    {% endif %}
+  </section>
+
+  <section class="section-card">
+    <div class="section-head">
+      <h3>Unpaid Team Dues</h3>
+      <a class="btn btn-sm" href="{% url 'payments:reports' %}">Staff Report</a>
+    </div>
+    {% if unpaid_staff_dues %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Payee</th><th>Client</th><th>Due</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for item in unpaid_staff_dues %}
+              <tr>
+                <td>{{ item.payee_name }}<br><small>{{ item.get_role_display }}</small></td>
+                <td><a href="{% url 'payments:event_detail' item.event_id %}">{{ item.event.client_name }}</a></td>
+                <td>{{ item.remaining_due|money }}</td>
+                <td><span class="badge {{ item.payment_status|status_class }}">{{ item.get_payment_status_display }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">No staff or freelancer dues are waiting.</div>
+    {% endif %}
+  </section>
+</div>
+
+<div class="content-grid">
+  <section class="section-card">
+    <div class="section-head">
+      <h3>Pending Rentals</h3>
+      <a class="btn btn-sm" href="{% url 'payments:event_list' %}">All Events</a>
+    </div>
+    {% if pending_rentals %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Item</th><th>Vendor</th><th>Event</th><th>Due</th></tr></thead>
+          <tbody>
+            {% for item in pending_rentals %}
+              <tr>
+                <td>{{ item.item_name }}</td>
+                <td>{{ item.vendor_name|default:'-' }}</td>
+                <td><a href="{% url 'payments:event_detail' item.event_id %}">{{ item.event.client_name }}</a></td>
+                <td>{{ item.due_amount|money }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">No rental liabilities are currently pending.</div>
+    {% endif %}
+  </section>
+
+  <section class="section-card">
+    <div class="section-head">
+      <h3>Recent Transactions</h3>
+      <a class="btn btn-sm" href="{% url 'payments:ledger' %}">Ledger</a>
+    </div>
+    {% if recent_transactions %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Client</th><th>Source</th><th>Amount</th></tr></thead>
+          <tbody>
+            {% for item in recent_transactions %}
+              <tr>
+                <td>{{ item.transaction_date }}</td>
+                <td><a href="{% url 'payments:event_detail' item.event_id %}">{{ item.event.client_name }}</a></td>
+                <td>{{ item.get_source_type_display }}</td>
+                <td class="{% if item.transaction_type == 'income' %}positive-text{% else %}negative-text{% endif %}">{{ item.amount|money }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">Ledger entries will appear here as soon as payments are recorded.</div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="section-card">
+  <div class="section-head">
+    <h3>Tracked Events</h3>
+    <a class="btn btn-sm" href="{% url 'payments:event_list' %}">Open Event Finance List</a>
+  </div>
+  <p class="table-caption">These are the most recent events with payment snapshots and profit visibility.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Client</th><th>Event</th><th>Final Payable</th><th>Received</th><th>Due</th><th>Estimated Profit</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for item in summary_list %}
+          <tr>
+            <td><a href="{% url 'payments:event_detail' item.event_id %}">{{ item.client_name }}</a><br><small>{{ item.event.location }}</small></td>
+            <td>{{ item.event.get_event_type_display }}<br><small>{{ item.event.event_date }}</small></td>
+            <td>{{ item.final_payable_amount|money }}</td>
+            <td>{{ item.total_received|money }}</td>
+            <td>{{ item.remaining_due|money }}</td>
+            <td>{{ item.estimated_profit|money }}</td>
+            <td><span class="badge {{ item.payment_status|status_class }}">{{ item.get_payment_status_display }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7">No payment summaries are available yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

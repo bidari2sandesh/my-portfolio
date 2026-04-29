@@ -1,0 +1,151 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+{% load face_delivery_tags %}
+{% block title %}Event Face Delivery{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/face_delivery.css' %}" />{% endblock %}
+{% block dashboard_content %}
+<div class="delivery-hero">
+  <div>
+    <span class="delivery-kicker">Private Client Gallery</span>
+    <h1>{{ event.client_name }} / {{ event.get_event_type_display }}</h1>
+    <p class="delivery-subtle">{{ event.event_date }} at {{ event.location }}. Upload raw event photos, then share the secure client link so they can find only their own images.</p>
+  </div>
+  <div class="delivery-toolbar">
+    <a class="btn btn-primary" href="{% url 'face_delivery:photo_upload' event.id %}">Upload Photos</a>
+    <a class="btn" href="{% url 'face_delivery:access_edit' event.id %}">Access Settings</a>
+    <a class="btn" href="{% url 'face_delivery:event_list' %}">Back To Events</a>
+  </div>
+</div>
+
+<div class="delivery-stats delivery-stats-spaced">
+  <div class="delivery-stat"><span>Total Photos</span><strong>{{ photos|length }}</strong></div>
+  <div class="delivery-stat"><span>Completed</span><strong>{{ completed_photo_count }}</strong></div>
+  <div class="delivery-stat"><span>Recent Searches</span><strong>{{ recent_searches|length }}</strong></div>
+  <div class="delivery-stat"><span>Failed</span><strong>{{ failed_photo_count }}</strong></div>
+</div>
+
+<div class="delivery-grid">
+  <section class="delivery-panel">
+    <h3>Client Access Link</h3>
+    <div class="delivery-link-box">
+      <input id="client-gallery-url" type="text" value="{{ client_gallery_url }}" readonly />
+      <button class="btn" type="button" data-copy-target="#client-gallery-url">Copy Link</button>
+      <form method="post" action="{% url 'face_delivery:access_rotate' event.id %}">
+        {% csrf_token %}
+        <button class="btn" type="submit">Rotate Token</button>
+      </form>
+    </div>
+    <div class="delivery-actions">
+      <span class="delivery-badge {% if access.is_active %}delivery-completed{% else %}delivery-failed{% endif %}">{% if access.is_active %}Active{% else %}Disabled{% endif %}</span>
+      {% if access.allow_camera_scan %}<span class="delivery-badge">Camera enabled</span>{% endif %}
+      {% if access.expires_at %}<span class="delivery-badge">Expires {{ access.expires_at }}</span>{% endif %}
+    </div>
+    {% if access.note %}<p class="delivery-subtle">{{ access.note }}</p>{% endif %}
+  </section>
+
+  <section class="delivery-panel">
+    <h3>How Delivery Works</h3>
+    <ol class="delivery-instructions">
+      <li>Upload event images from the admin workspace.</li>
+      <li>The system detects every face and stores private embeddings tied to this event only.</li>
+      <li>Share the secure link with the client.</li>
+      <li>The client uploads a single-face selfie or scans with the camera.</li>
+      <li>The gallery returns only matched photos from this event and supports direct downloads.</li>
+    </ol>
+  </section>
+</div>
+
+<section class="delivery-panel">
+  <h3>Authorized Client Accounts</h3>
+  {% if authorized_clients %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Client</th><th>Claimed</th><th>Access Code</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for item in authorized_clients %}
+            <tr>
+              <td>{{ item.user.display_name }}<br><small>{{ item.user.email }}</small></td>
+              <td>{{ item.claimed_at|default:'-' }}</td>
+              <td>{{ item.access_code }}</td>
+              <td><span class="delivery-badge {% if item.is_active %}delivery-completed{% else %}delivery-failed{% endif %}">{% if item.is_active %}Active{% else %}Disabled{% endif %}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="delivery-empty">No client accounts have claimed or been assigned to this event yet.</div>
+  {% endif %}
+</section>
+
+<section class="delivery-panel">
+  <h3>Uploaded Photos</h3>
+  <p class="delivery-table-note">Completed photos are searchable. Failed photos can be retried after you replace bad or unsupported images.</p>
+    <div class="delivery-gallery">
+    {% for item in photos %}
+      <article class="card delivery-card">
+        <img src="{% url 'face_delivery:secure_photo_admin' item.id %}" alt="{{ item.original_name|default:'Event photo' }}" />
+        <div class="delivery-card-body">
+          <span class="delivery-badge {{ item.processed_status|processing_class }}">{{ item.get_processed_status_display }}</span>
+          <div class="delivery-file-name">{{ item.original_name|default:item.original_image.name|basename }}</div>
+          <div class="delivery-meta">{{ item.face_count }} face(s) detected</div>
+          {% if item.processing_note %}<div class="delivery-meta">{{ item.processing_note }}</div>{% endif %}
+          <div class="delivery-actions">
+            {% if item.processed_status == 'failed' %}
+              <form method="post" action="{% url 'face_delivery:photo_retry' item.id %}">{% csrf_token %}<button class="btn btn-sm" type="submit">Retry</button></form>
+            {% endif %}
+            <form method="post" action="{% url 'face_delivery:photo_delete' item.id %}">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Delete</button></form>
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <div class="delivery-empty">No event photos uploaded yet. Start with the upload action above.</div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="delivery-grid">
+  <section class="delivery-panel">
+    <h3>Recent Face Searches</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Time</th><th>Method</th><th>Status</th><th>Matches</th><th>Result</th></tr></thead>
+        <tbody>
+          {% for item in recent_searches %}
+            <tr>
+              <td>{{ item.created_at }}</td>
+              <td>{{ item.get_capture_method_display }}</td>
+              <td><span class="delivery-badge {{ item.processed_status|processing_class }}">{{ item.get_processed_status_display }}</span></td>
+              <td>{{ item.matched_photo_count }}</td>
+              <td>{% if item.error_message %}{{ item.error_message }}{% else %}<a href="{% url 'face_delivery:client_results' access.access_token item.search_token %}" target="_blank" rel="noopener">Open result</a>{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5">No client searches have been submitted yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="delivery-panel">
+    <h3>Recent Downloads</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Time</th><th>Type</th><th>Photo Count</th><th>Archive</th></tr></thead>
+        <tbody>
+          {% for item in recent_downloads %}
+            <tr>
+              <td>{{ item.created_at }}</td>
+              <td>{{ item.get_download_type_display }}</td>
+              <td>{{ item.downloaded_photo_count }}</td>
+              <td>{% if item.archive_download_url %}<a href="{{ item.archive_download_url }}" target="_blank" rel="noopener">Archive</a>{% else %}-{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4">No downloads recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

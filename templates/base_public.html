@@ -1,0 +1,404 @@
+{% load static %}
+{% load studio_tags %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    document.documentElement.setAttribute("data-theme", "light");
+    try { window.localStorage.setItem("site-theme", "light"); } catch (error) {}
+  </script>
+  <title>{% block title %}{{ site_settings.seo_meta_title|default:site_settings.website_name|default:'Eternal Vows Studio' }}{% endblock %}</title>
+  <meta
+    name="description"
+    content="{{ site_settings.seo_meta_description|default:'A premium wedding photography and videography platform for bookings, galleries, films, and private client delivery.' }}"
+  />
+  {% if site_settings.favicon_display_url %}
+    <link rel="icon" href="{{ site_settings.favicon_display_url }}" />
+  {% elif site_settings.logo_display_url %}
+    <link rel="icon" href="{{ site_settings.logo_display_url }}" />
+  {% endif %}
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}" />
+  {% block extra_css %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/ui_refresh.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/wedding_system.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/brand_theme.css' %}" />
+  {% include 'includes/theme_tokens.html' %}
+  <style>
+    :root {
+      --container: min(var(--container-width), calc(100vw - 40px));
+      --radius-xs: var(--button-radius);
+      --radius-sm: calc(var(--button-radius) + 4px);
+      --radius-md: calc(var(--button-radius) + 8px);
+    }
+
+    body {
+      font-family: var(--font-body, var(--body-font));
+      font-size: var(--base-font-size);
+      line-height: var(--line-height);
+      font-weight: var(--body-weight);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    .display-heading,
+    .section-title,
+    .brand__copy strong,
+    .dashboard-brand__copy strong {
+      font-family: var(--font-heading, var(--heading-font));
+      font-weight: var(--heading-weight);
+    }
+
+    .site-nav__link,
+    .site-topbar a,
+    .footer-links a,
+    .footer-socials a,
+    .footer-brand-meta a,
+    [data-tab-trigger] {
+      font-family: var(--font-menu, var(--menu-font));
+    }
+
+    button,
+    .btn,
+    .site-action,
+    .badge,
+    .pill,
+    .portal-pill,
+    .delivery-badge {
+      font-family: var(--font-button, var(--button-font));
+    }
+
+    input,
+    select,
+    textarea,
+    label {
+      font-family: var(--font-form, var(--form-font));
+    }
+
+    .section {
+      padding-block: clamp(40px, 6vw, var(--section-spacing));
+    }
+  </style>
+  {% if site_settings.global_custom_css %}
+    <style>{{ site_settings.global_custom_css|safe }}</style>
+  {% endif %}
+</head>
+<body class="site-body {% block body_class %}{% endblock %}" data-page-root>
+  <div class="page-loader" data-page-loader>
+    <div class="page-loader__shell">
+      <div class="page-loader__crest"></div>
+      <div class="page-loader__copy">
+        <span>Loading wedding stories</span>
+        <strong>{{ site_settings.website_name|default:'Eternal Vows Studio' }}</strong>
+      </div>
+      <div class="page-loader__line"></div>
+    </div>
+  </div>
+
+  <div class="site-progress" aria-hidden="true">
+    <span data-scroll-progress></span>
+  </div>
+
+  <header class="site-header wedding-header" data-site-header>
+    <div class="site-topbar">
+      <div class="container site-topbar__inner">
+        <div class="site-topbar__left">
+          <span>Wedding photography, films, and private delivery crafted with warmth and polish.</span>
+          {% if contact_detail.phone %}
+            <a href="tel:{{ contact_detail.phone }}">Call {{ contact_detail.phone }}</a>
+          {% endif %}
+        </div>
+        <div class="site-topbar__right">
+          {% if cms_utility_menu %}
+            {% for item in cms_utility_menu.items.all %}
+              {% if item.is_active and not item.parent_id %}
+                <a href="{{ item.resolved_url }}"{% if item.open_in_new_tab %} target="_blank" rel="noopener"{% endif %}>{{ item.label }}</a>
+              {% endif %}
+            {% empty %}
+              <a href="{% url 'face_delivery:client_login' %}">Client Gallery</a>
+              <a href="{% url 'studio:packages' %}">Signature Packages</a>
+              <a href="{% url 'studio:contact' %}">Check Availability</a>
+            {% endfor %}
+          {% else %}
+            <a href="{% url 'face_delivery:client_login' %}">Client Gallery</a>
+            <a href="{% url 'studio:packages' %}">Signature Packages</a>
+            <a href="{% url 'studio:contact' %}">Check Availability</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="site-header__shell wedding-header__shell">
+        <a class="site-brand wedding-brand" href="{% url 'studio:home' %}" aria-label="{{ site_settings.website_name|default:'Eternal Vows Studio' }} home">
+          <span class="wedding-brand__media{% if site_settings.logo or site_settings.logo_url %} wedding-brand__media--logo{% endif %}">
+            {% if site_settings.logo_display_url %}
+              <img src="{{ site_settings.logo_display_url }}" alt="{{ site_settings.website_name|default:'Wedding Studio' }}" />
+            {% else %}
+              <span class="wedding-brand__glyph" aria-hidden="true">V</span>
+            {% endif %}
+          </span>
+          <span class="wedding-brand__copy">
+            <strong>{{ site_settings.website_name|default:'Eternal Vows Studio' }}</strong>
+            <small>Wedding stories, films, and timeless celebrations</small>
+          </span>
+        </a>
+
+        <form class="site-search" action="{% url 'studio:portfolio' %}" method="get" data-site-search-form>
+          <span class="site-search__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"></circle>
+              <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+            </svg>
+          </span>
+          <input
+            type="search"
+            name="q"
+            value="{{ request.GET.q }}"
+            placeholder="Search weddings, films, venues, packages, or planning ideas..."
+            autocomplete="off"
+            data-site-search-input
+          />
+          <button class="site-search__submit" type="submit">Discover</button>
+          <div class="site-search__results" data-site-search-results></div>
+          <div class="site-search__route-bank" hidden>
+            <a href="{% url 'studio:home' %}" data-search-route data-search-featured="true" data-search-terms="homepage landing main page">Home</a>
+            <a href="{% url 'studio:about' %}" data-search-route data-search-featured="true" data-search-terms="about us studio story team">About</a>
+            <a href="{% url 'studio:services' %}" data-search-route data-search-featured="true" data-search-terms="services offerings coverage pricing">Services</a>
+            <a href="{% url 'studio:portfolio' %}" data-search-route data-search-featured="true" data-search-terms="portfolio gallery work projects">Portfolio</a>
+            <a href="{% url 'studio:portfolio' %}?category=wedding" data-search-route data-search-terms="wedding weddings bridal events">Weddings</a>
+            <a href="{% url 'studio:portfolio' %}?category=pre-wedding" data-search-route data-search-terms="pre wedding prewedding couple shoot">Pre-Wedding</a>
+            <a href="{% url 'studio:portfolio' %}?category=engagement" data-search-route data-search-terms="engagement ring ceremony">Engagement</a>
+            <a href="{% url 'studio:portfolio' %}?category=reception" data-search-route data-search-terms="reception party celebration">Reception</a>
+            <a href="{% url 'studio:films' %}" data-search-route data-search-featured="true" data-search-terms="film films cinematic video videos highlights">Films</a>
+            <a href="{% url 'studio:packages' %}" data-search-route data-search-featured="true" data-search-terms="packages pricing plans collections">Packages</a>
+            <a href="{% url 'studio:testimonials' %}" data-search-route data-search-featured="true" data-search-terms="testimonials reviews feedback stories">Testimonials</a>
+            <a href="{% url 'studio:contact' %}" data-search-route data-search-featured="true" data-search-terms="contact inquiry booking phone email">Contact</a>
+            <a href="{% url 'face_delivery:client_login' %}" data-search-route data-search-terms="client portal gallery login albums download">Client Portal</a>
+            <a href="{% if request.user.is_authenticated and request.user.is_client_account %}{% url 'face_delivery:client_dashboard' %}{% elif request.user.is_authenticated %}{% url 'studio:dashboard' %}{% else %}{% url 'studio:login' %}{% endif %}" data-search-route data-search-terms="account login dashboard workspace sign in">Account</a>
+          </div>
+        </form>
+
+        <div class="site-actions">
+          <a class="site-action" href="{% url 'studio:contact' %}">
+            <span class="site-action__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-9Z" stroke="currentColor" stroke-width="1.8"></path>
+                <path d="m6.5 8.5 5.5 4 5.5-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </span>
+            <span class="site-action__copy">
+              <strong>Contact</strong>
+              <small>Ask about dates</small>
+            </span>
+          </a>
+          <a class="site-action site-action--accent" href="{{ site_settings.resolved_booking_button_link|default:'/booking/' }}">
+            <span class="site-action__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="4" y="6" width="16" height="14" rx="3" stroke="currentColor" stroke-width="1.8"></rect>
+                <path d="M8 4v4M16 4v4M4 10h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+              </svg>
+            </span>
+            <span class="site-action__copy">
+              <strong>Book Now</strong>
+              <small>Reserve a consultation</small>
+            </span>
+          </a>
+          <a class="site-action" href="{% if request.user.is_authenticated and request.user.is_client_account %}{% url 'face_delivery:client_dashboard' %}{% elif request.user.is_authenticated %}{% url 'studio:dashboard' %}{% else %}{% url 'studio:login' %}{% endif %}">
+            <span class="site-action__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8"></circle>
+                <path d="M5.5 19a6.5 6.5 0 0 1 13 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+              </svg>
+            </span>
+            <span class="site-action__copy">
+              <strong>Account</strong>
+              <small>{% if request.user.is_authenticated %}{{ request.user.display_name|default:'Workspace' }}{% else %}Sign in{% endif %}</small>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="site-nav-row">
+      <div class="container site-nav-row__shell">
+        <nav class="site-nav" aria-label="Primary navigation">
+          {% if cms_header_menu %}
+            {% for item in cms_header_menu.items.all %}
+              {% if item.is_active and not item.parent_id %}
+                <a class="site-nav__link" href="{{ item.resolved_url }}"{% if item.open_in_new_tab %} target="_blank" rel="noopener"{% endif %}>{{ item.label }}</a>
+              {% endif %}
+            {% empty %}
+              <a class="site-nav__link {% active_url 'studio:home' %}" href="{% url 'studio:home' %}">Home</a>
+              <a class="site-nav__link {% active_url 'studio:about' %}" href="{% url 'studio:about' %}">About</a>
+              <a class="site-nav__link {% active_url 'studio:services' %}" href="{% url 'studio:services' %}">Services</a>
+              <a class="site-nav__link {% active_url 'studio:portfolio' %}" href="{% url 'studio:portfolio' %}">Portfolio</a>
+              <a class="site-nav__link {% active_url 'studio:films' %}" href="{% url 'studio:films' %}">Films</a>
+              <a class="site-nav__link {% active_url 'studio:packages' %}" href="{% url 'studio:packages' %}">Packages</a>
+              <a class="site-nav__link {% active_url 'studio:testimonials' %}" href="{% url 'studio:testimonials' %}">Testimonials</a>
+              <a class="site-nav__link {% active_url 'studio:contact' %}" href="{% url 'studio:contact' %}">Contact</a>
+            {% endfor %}
+          {% else %}
+            <a class="site-nav__link {% active_url 'studio:home' %}" href="{% url 'studio:home' %}">Home</a>
+            <a class="site-nav__link {% active_url 'studio:about' %}" href="{% url 'studio:about' %}">About</a>
+            <a class="site-nav__link {% active_url 'studio:services' %}" href="{% url 'studio:services' %}">Services</a>
+            <a class="site-nav__link {% active_url 'studio:portfolio' %}" href="{% url 'studio:portfolio' %}">Portfolio</a>
+            <a class="site-nav__link {% active_url 'studio:films' %}" href="{% url 'studio:films' %}">Films</a>
+            <a class="site-nav__link {% active_url 'studio:packages' %}" href="{% url 'studio:packages' %}">Packages</a>
+            <a class="site-nav__link {% active_url 'studio:testimonials' %}" href="{% url 'studio:testimonials' %}">Testimonials</a>
+            <a class="site-nav__link {% active_url 'studio:contact' %}" href="{% url 'studio:contact' %}">Contact</a>
+          {% endif %}
+        </nav>
+        <div class="site-nav-row__meta">
+          <span>Light-only premium wedding experience</span>
+        </div>
+      </div>
+    </div>
+
+  </header>
+
+  <main class="site-main" data-page-transition>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer site-footer--editorial">
+    <div class="container">
+      <section class="footer-banner footer-banner--wedding footer-banner--editorial">
+        <div class="footer-banner__copy">
+          <span class="section-kicker">Reserve Your Story</span>
+          <h2>Thoughtful planning, luminous imagery, and cinematic delivery now live inside one refined wedding platform.</h2>
+          <p>From discovery to inquiry to private gallery access, the experience stays soft, elegant, readable, and confidently premium.</p>
+        </div>
+        <div class="footer-banner__actions">
+          <a class="btn btn-primary" href="{% url 'studio:contact' %}">Check Availability</a>
+          <a class="btn btn-secondary" href="{% url 'studio:portfolio' %}">View Portfolio</a>
+        </div>
+      </section>
+
+      <div class="footer-grid footer-grid--wedding footer-grid--editorial">
+        <section class="footer-card footer-card--brand">
+          <a class="brand brand--footer" href="{% url 'studio:home' %}">
+            <span class="brand__mark{% if site_settings.logo or site_settings.logo_url %} brand__mark--logo{% endif %}">
+              {% if site_settings.logo_display_url %}
+                <img src="{{ site_settings.logo_display_url }}" alt="{{ site_settings.website_name|default:'Wedding Studio' }}" />
+              {% else %}
+                <span class="brand__glyph">V</span>
+              {% endif %}
+            </span>
+            <span class="brand__copy">
+              <strong>{{ site_settings.website_name|default:'Eternal Vows Studio' }}</strong>
+              <small>Wedding photography and cinematic films</small>
+            </span>
+          </a>
+          <p>{{ site_settings.footer_text|default:'An editorial wedding platform for heartfelt photography, cinematic films, graceful planning, and private client delivery.' }}</p>
+          <div class="footer-brand-meta">
+            {% if contact_detail.phone %}
+              <a href="tel:{{ contact_detail.phone }}">{{ contact_detail.phone }}</a>
+            {% endif %}
+            {% if contact_detail.email %}
+              <a href="mailto:{{ contact_detail.email }}">{{ contact_detail.email }}</a>
+            {% endif %}
+          </div>
+          <div class="footer-socials footer-socials--editorial">
+            {% for link in social_links %}
+              <a href="{{ link.url }}" target="_blank" rel="noopener">
+                <span>{{ link.platform|slice:":1"|upper }}</span>
+                <strong>{{ link.platform }}</strong>
+              </a>
+            {% empty %}
+              <span class="footer-muted">Social links can be managed from the studio dashboard.</span>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="footer-card">
+          <h3 class="footer-column-title">Explore</h3>
+          <div class="footer-links">
+            {% if cms_footer_menu %}
+              {% for item in cms_footer_menu.items.all %}
+                {% if item.is_active and not item.parent_id %}
+                  <a href="{{ item.resolved_url }}"{% if item.open_in_new_tab %} target="_blank" rel="noopener"{% endif %}>{{ item.label }}</a>
+                {% endif %}
+              {% empty %}
+                <a href="{% url 'studio:home' %}">Home</a>
+                <a href="{% url 'studio:portfolio' %}">Portfolio</a>
+                <a href="{% url 'studio:films' %}">Films</a>
+                <a href="{% url 'studio:packages' %}">Packages</a>
+              {% endfor %}
+            {% else %}
+              <a href="{% url 'studio:home' %}">Home</a>
+              <a href="{% url 'studio:portfolio' %}">Portfolio</a>
+              <a href="{% url 'studio:films' %}">Films</a>
+              <a href="{% url 'studio:packages' %}">Packages</a>
+            {% endif %}
+          </div>
+        </section>
+
+        <section class="footer-card">
+          <h3 class="footer-column-title">Services</h3>
+          <div class="footer-links">
+            <a href="{% url 'studio:services' %}">Wedding Coverage</a>
+            <a href="{% url 'studio:portfolio' %}?category=pre-wedding">Pre-Wedding Stories</a>
+            <a href="{% url 'studio:films' %}">Highlight Films</a>
+            <a href="{% url 'studio:contact' %}">Schedule Consultation</a>
+          </div>
+        </section>
+
+        <section class="footer-card">
+          <h3 class="footer-column-title">Contact</h3>
+          <div class="footer-contact">
+            {% if contact_detail.address %}
+              <p><strong>Address</strong><span>{{ contact_detail.address }}</span></p>
+            {% endif %}
+            {% if contact_detail.phone %}
+              <p><strong>Phone</strong><a href="tel:{{ contact_detail.phone }}">{{ contact_detail.phone }}</a></p>
+            {% endif %}
+            {% if contact_detail.email %}
+              <p><strong>Email</strong><a href="mailto:{{ contact_detail.email }}">{{ contact_detail.email }}</a></p>
+            {% endif %}
+            <a class="btn btn-secondary btn-sm" href="{% url 'studio:contact' %}">Start Your Inquiry</a>
+          </div>
+        </section>
+      </div>
+
+      <div class="footer-bottom footer-bottom--editorial">
+        <span>&copy; {% now "Y" %} {{ site_settings.website_name|default:'Eternal Vows Studio' }}</span>
+        <span>Premium wedding storytelling, planning, and private delivery in one polished experience.</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-stack" aria-live="polite" aria-atomic="true">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="toast toast--{{ message.tags|default:'info' }}" data-toast>
+          <div class="toast__content">
+            <strong>{{ message.tags|default:'Notice'|title }}</strong>
+            <span>{{ message }}</span>
+          </div>
+          <button class="toast__close" type="button" data-dismiss-alert aria-label="Dismiss message">&times;</button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <div class="site-lightbox" data-lightbox-modal>
+    <div class="site-lightbox__frame">
+      <button class="site-lightbox__close" type="button" data-lightbox-close aria-label="Close preview">&times;</button>
+      <img class="site-lightbox__image" src="" alt="" data-lightbox-image />
+    </div>
+  </div>
+
+  <script src="{% static 'js/animations.js' %}"></script>
+  <script src="{% static 'js/wedding_ui.js' %}"></script>
+  {% if site_settings.global_custom_js %}
+    <script>{{ site_settings.global_custom_js|safe }}</script>
+  {% endif %}
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

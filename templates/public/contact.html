@@ -1,0 +1,158 @@
+{% extends 'base_public.html' %}
+{% block title %}Contact & Booking{% endblock %}
+{% block content %}
+<section class="page-banner">
+  <div class="container page-banner__grid">
+    <div class="page-intro">
+      <span class="section-kicker">Booking & Inquiry</span>
+      <h1>An elegant booking journey with guided steps, softer visuals, and stronger clarity.</h1>
+      <p class="section-subtitle">Share your celebration details, ask questions, and start planning with a warm, guided experience.</p>
+    </div>
+    <div class="page-banner__stats">
+      <div class="stats-card">
+        <strong data-countup="{{ packages|length }}">{{ packages|length }}</strong>
+        <span>Package collections</span>
+      </div>
+      <div class="stats-card">
+        <strong data-countup="{{ services|length }}">{{ services|length }}</strong>
+        <span>Service paths</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--cream">
+  <div class="container contact-layout">
+    <aside class="contact-sidebar card">
+          <span class="card-kicker">Let's Plan Beautifully</span>
+          <h2>Choose the most elegant path into your wedding, reception, or celebration story.</h2>
+          <p class="metric-copy">Use the guided reservation flow for event planning or the quick note card for collection questions, availability, and bespoke requests.</p>
+
+      <div class="contact-list">
+        {% if contact_detail.address %}
+          <div class="contact-list__item">
+            <strong>Visit</strong>
+            <span>{{ contact_detail.address }}</span>
+          </div>
+        {% endif %}
+        {% if contact_detail.phone %}
+          <div class="contact-list__item">
+            <strong>Call</strong>
+            <a href="tel:{{ contact_detail.phone }}">{{ contact_detail.phone }}</a>
+          </div>
+        {% endif %}
+        {% if contact_detail.email %}
+          <div class="contact-list__item">
+            <strong>Email</strong>
+            <a href="mailto:{{ contact_detail.email }}">{{ contact_detail.email }}</a>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="story-points">
+        <article class="story-card">
+          <span class="card-kicker">Step Based</span>
+          <p>Visitors now move through the booking form with clear progress instead of one long wall of fields.</p>
+        </article>
+        <article class="story-card">
+          <span class="card-kicker">Thoughtful Guidance</span>
+          <p>Each step is designed to make planning feel calm, clear, and comfortable from the very beginning.</p>
+        </article>
+      </div>
+    </aside>
+
+    <div class="contact-forms">
+      <section class="form-card form-card--light">
+        <div class="stack-sm">
+          <span class="card-kicker">Primary Reservation Flow</span>
+          <h2>Reserve your date</h2>
+          <p class="metric-copy">A guided luxury form for weddings, receptions, and beautifully planned event coverage.</p>
+        </div>
+
+        <form method="post" class="booking-form" data-multistep-form>
+          {% csrf_token %}
+          <div class="booking-steps">
+            <div class="step-chip is-active" data-step-indicator>
+              <span class="step-chip__count">01</span>
+              <strong>Contact</strong>
+              <span>Your basic details</span>
+            </div>
+            <div class="step-chip" data-step-indicator>
+              <span class="step-chip__count">02</span>
+              <strong>Event</strong>
+              <span>Date and type</span>
+            </div>
+            <div class="step-chip" data-step-indicator>
+              <span class="step-chip__count">03</span>
+              <strong>Vision</strong>
+              <span>Message and submit</span>
+            </div>
+          </div>
+
+          <div class="form-step is-active" data-form-step>
+            <div class="form-layout">
+              {% include 'public/components/form_field.html' with field=booking_form.client_name %}
+              {% include 'public/components/form_field.html' with field=booking_form.email %}
+              {% include 'public/components/form_field.html' with field=booking_form.phone %}
+              {% include 'public/components/form_field.html' with field=booking_form.location %}
+            </div>
+            <div class="step-actions step-actions--end">
+              <button class="btn btn-primary" type="button" data-step-next>Next Step</button>
+            </div>
+          </div>
+
+          <div class="form-step" data-form-step>
+            <div class="form-layout">
+              {% include 'public/components/form_field.html' with field=booking_form.event_type %}
+              {% include 'public/components/form_field.html' with field=booking_form.event_date %}
+            </div>
+            <div class="step-actions">
+              <button class="btn btn-outline" type="button" data-step-prev>Back</button>
+              <button class="btn btn-primary" type="button" data-step-next>Continue</button>
+            </div>
+          </div>
+
+          <div class="form-step" data-form-step>
+            <div class="form-layout">
+              {% include 'public/components/form_field.html' with field=booking_form.message wide=True %}
+            </div>
+            <div class="step-actions">
+              <button class="btn btn-outline" type="button" data-step-prev>Back</button>
+              <button class="btn btn-primary" type="submit" name="submit_booking">Confirm Request</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section class="form-card form-card--light">
+        <div class="stack-sm">
+          <span class="card-kicker">Quick Note</span>
+          <h2>Ask for details</h2>
+          <p class="metric-copy">A shorter path for collection questions, availability, or thoughtful planning support.</p>
+        </div>
+
+        <form method="post" class="form-layout">
+          {% csrf_token %}
+          {% include 'public/components/form_field.html' with field=inquiry_form.name %}
+          {% include 'public/components/form_field.html' with field=inquiry_form.email %}
+          {% include 'public/components/form_field.html' with field=inquiry_form.phone %}
+          {% include 'public/components/form_field.html' with field=inquiry_form.inquiry_type %}
+          {% include 'public/components/form_field.html' with field=inquiry_form.message wide=True %}
+          <button class="btn btn-secondary" type="submit" name="submit_inquiry">Send Your Note</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% include 'public/components/section_header.html' with kicker='Popular Collections' title='Helpful starting points while you plan your event.' subtitle='These package cards support the booking flow by letting visitors compare style and scope before submitting.' center=True %}
+    <div class="package-grid package-grid--compact">
+      {% for item in packages %}
+        {% include 'public/components/package_card.html' with item=item %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

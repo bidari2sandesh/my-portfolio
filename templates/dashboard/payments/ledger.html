@@ -1,0 +1,75 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+{% load payment_tags %}
+{% block title %}Unified Ledger{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/payments.css' %}" />{% endblock %}
+{% block dashboard_content %}
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Transaction Ledger</span>
+    <h1>Unified Money Flow</h1>
+    <p class="subtle">Every incoming and outgoing payment entry is mirrored here for audit, filtering, and exports.</p>
+  </div>
+  <div class="toolbar">
+    <a class="btn" href="{% url 'payments:dashboard' %}">Back To Dashboard</a>
+    <a class="btn" href="{% url 'payments:reports' %}">Reports</a>
+  </div>
+</div>
+
+<section class="section-card filters-panel">
+  <form method="get" class="filters-grid">
+    <div class="span-2">
+      <label for="{{ filter_form.query.id_for_label }}">Search</label>
+      {{ filter_form.query }}
+    </div>
+    <div>
+      <label for="{{ filter_form.event.id_for_label }}">Event</label>
+      {{ filter_form.event }}
+    </div>
+    <div>
+      <label for="{{ filter_form.transaction_type.id_for_label }}">Transaction</label>
+      {{ filter_form.transaction_type }}
+    </div>
+    <div>
+      <label for="{{ filter_form.source_type.id_for_label }}">Source</label>
+      {{ filter_form.source_type }}
+    </div>
+    <div>
+      <label for="{{ filter_form.date_from.id_for_label }}">From</label>
+      {{ filter_form.date_from }}
+    </div>
+    <div>
+      <label for="{{ filter_form.date_to.id_for_label }}">To</label>
+      {{ filter_form.date_to }}
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" type="submit">Apply</button>
+      <a class="btn" href="{% url 'payments:ledger' %}">Reset</a>
+    </div>
+  </form>
+</section>
+
+<section class="section-card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Client</th><th>Source</th><th>Transaction</th><th>Method</th><th>Reference</th><th>Amount</th><th>Created By</th></tr></thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>{{ item.transaction_date }}</td>
+            <td><a href="{% url 'payments:event_detail' item.event_id %}">{{ item.event.client_name }}</a><br><small>{{ item.event.get_event_type_display }}</small></td>
+            <td>{{ item.get_source_type_display }}</td>
+            <td>{{ item.get_transaction_type_display }}</td>
+            <td>{{ item.get_payment_method_display }}</td>
+            <td>{{ item.reference_id|default:'-' }}</td>
+            <td class="{% if item.transaction_type == 'income' %}positive-text{% else %}negative-text{% endif %}">{{ item.amount|money }}</td>
+            <td>{{ item.created_by.display_name|default:'-' }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8">No ledger rows matched these filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends 'base_dashboard.html' %}
+{% load studio_tags %}
+{% block dashboard_content %}
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Studio Overview</span>
+    <h1>Premium wedding operations command center</h1>
+    <p class="subtle">Track bookings, galleries, films, inquiries, payments, and private delivery workflows from one refined admin workspace.</p>
+  </div>
+  <div class="toolbar">
+    {% if user|can_access:'gallery' %}<a class="btn btn-primary" href="{% url 'studio:gallery_list' %}">Open Gallery Library</a>{% endif %}
+    {% if user|can_access:'payments' %}<a class="btn btn-outline" href="{% url 'payments:dashboard' %}">View Payments</a>{% endif %}
+    {% if user|can_access:'settings' %}<a class="btn btn-outline" href="{% url 'studio:settings' %}">Brand Settings</a>{% endif %}
+  </div>
+</div>
+
+<div class="cards">
+  <div class="stat-card"><div>Wedding Bookings</div><strong data-countup="{{ total_weddings }}">{{ total_weddings }}</strong><span>Lead records currently tagged as weddings.</span></div>
+  <div class="stat-card"><div>Total Events</div><strong data-countup="{{ total_events }}">{{ total_events }}</strong><span>Combined booking entries across all event types.</span></div>
+  <div class="stat-card"><div>Unique Clients</div><strong data-countup="{{ total_clients }}">{{ total_clients }}</strong><span>Distinct client accounts and booking owners.</span></div>
+  <div class="stat-card"><div>Bookings</div><strong data-countup="{{ total_bookings }}">{{ total_bookings }}</strong><span>Operational records visible inside the admin workspace.</span></div>
+  <div class="stat-card"><div>Published Films</div><strong data-countup="{{ reels_delivered }}">{{ reels_delivered }}</strong><span>Media entries available for public browsing.</span></div>
+  <div class="stat-card"><div>Unread Enquiries</div><strong data-countup="{{ pending_inquiries }}">{{ pending_inquiries }}</strong><span>Messages still waiting for a reply.</span></div>
+  <div class="stat-card"><div>Gallery Items</div><strong data-countup="{{ total_gallery_items }}">{{ total_gallery_items }}</strong><span>Stories and visuals powering the wedding website.</span></div>
+  <div class="stat-card"><div>Staff Accounts</div><strong data-countup="{{ total_staff_users }}">{{ total_staff_users }}</strong><span>Team members with workspace access.</span></div>
+</div>
+
+<div class="dashboard-chart-grid">
+  <section class="dashboard-chart">
+    <div class="section-head">
+      <div>
+        <span class="card-kicker">Live Mix</span>
+        <h3>Content and Operations Balance</h3>
+      </div>
+      <span class="badge">Auto-animated</span>
+    </div>
+    <div class="dashboard-chart__bars">
+      <div class="dashboard-chart__row">
+        <strong>Bookings</strong>
+        <div class="dashboard-chart__bar"><span data-bar-size="{% widthratio total_bookings total_bookings|add:pending_inquiries 100 %}"></span></div>
+        <span>{{ total_bookings }}</span>
+      </div>
+      <div class="dashboard-chart__row">
+        <strong>Enquiries</strong>
+        <div class="dashboard-chart__bar"><span data-bar-size="{% widthratio pending_inquiries total_bookings|add:pending_inquiries 100 %}"></span></div>
+        <span>{{ pending_inquiries }}</span>
+      </div>
+      <div class="dashboard-chart__row">
+        <strong>Gallery</strong>
+        <div class="dashboard-chart__bar"><span data-bar-size="{% widthratio total_gallery_items total_gallery_items|add:reels_delivered 100 %}"></span></div>
+        <span>{{ total_gallery_items }}</span>
+      </div>
+      <div class="dashboard-chart__row">
+        <strong>Films</strong>
+        <div class="dashboard-chart__bar"><span data-bar-size="{% widthratio reels_delivered total_gallery_items|add:reels_delivered 100 %}"></span></div>
+        <span>{{ reels_delivered }}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="dashboard-chart">
+    <div class="section-head">
+      <div>
+        <span class="card-kicker">Today Focus</span>
+        <h3>Priority Queue</h3>
+      </div>
+    </div>
+    <div class="dashboard-activity-list">
+      <div class="dashboard-activity-item">
+        <div>
+          <strong>Unread enquiries</strong>
+          <div class="subtle">{{ pending_inquiries }} enquiry{{ pending_inquiries|pluralize }} still need follow-up.</div>
+        </div>
+        {% if user|can_access:'inquiries' %}<a class="btn btn-sm btn-outline" href="{% url 'studio:inquiry_list' %}">Review</a>{% endif %}
+      </div>
+      <div class="dashboard-activity-item">
+        <div>
+          <strong>Catalogue health</strong>
+          <div class="subtle">{{ total_gallery_items }} gallery items and {{ reels_delivered }} films are active across the public wedding website.</div>
+        </div>
+      </div>
+      <div class="dashboard-activity-item">
+        <div>
+          <strong>Team readiness</strong>
+          <div class="subtle">{{ total_staff_users }} active admin or staff account{{ total_staff_users|pluralize }} available.</div>
+        </div>
+        {% if user|can_access:'staff' %}<a class="btn btn-sm btn-outline" href="{% url 'studio:staff_list' %}">Open Team</a>{% endif %}
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="dashboard-activity-grid">
+  <section class="dashboard-activity-card">
+    <div class="section-head">
+      <div>
+        <span class="card-kicker">Recent Orders</span>
+        <h3>Latest Bookings</h3>
+      </div>
+      {% if user|can_access:'bookings' %}<a class="btn btn-sm btn-outline" href="{% url 'studio:booking_list' %}">All Bookings</a>{% endif %}
+    </div>
+    <div class="dashboard-activity-list">
+      {% for item in recent_bookings %}
+        <div class="dashboard-activity-item">
+          <div>
+            <strong>{{ item.client_name }}</strong>
+            <div class="subtle">{{ item.get_event_type_display }} on {{ item.event_date }}</div>
+          </div>
+          <span class="badge">{{ item.get_status_display }}</span>
+        </div>
+      {% empty %}
+        <div class="empty-state">No booking activity yet.</div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="dashboard-activity-card">
+    <div class="section-head">
+      <div>
+        <span class="card-kicker">Messages</span>
+        <h3>Recent Enquiries</h3>
+      </div>
+      {% if user|can_access:'inquiries' %}<a class="btn btn-sm btn-outline" href="{% url 'studio:inquiry_list' %}">All Messages</a>{% endif %}
+    </div>
+    <div class="dashboard-activity-list">
+      {% for item in recent_inquiries %}
+        <div class="dashboard-activity-item">
+          <div>
+            <strong>{{ item.name }}</strong>
+            <div class="subtle">{{ item.get_inquiry_type_display }} enquiry</div>
+          </div>
+          <span class="badge">{{ item.get_status_display }}</span>
+        </div>
+      {% empty %}
+        <div class="empty-state">No message activity yet.</div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="dashboard-activity-card">
+    <div class="section-head">
+      <div>
+        <span class="card-kicker">Quick Actions</span>
+        <h3>Jump Into Key Areas</h3>
+      </div>
+    </div>
+    <div class="actions">
+      {% if user|can_access:'gallery' %}<a class="btn btn-sm btn-outline" href="{% url 'studio:gallery_list' %}">Gallery</a>{% endif %}
+      {% if user|can_access:'videos' %}<a class="btn btn-sm btn-outline" href="{% url 'studio:video_list' %}">Films</a>{% endif %}
+      {% if user|can_access:'packages' %}<a class="btn btn-sm btn-outline" href="{% url 'studio:package_list' %}">Packages</a>{% endif %}
+      {% if user|can_access:'content' %}<a class="btn btn-sm btn-outline" href="{% url 'studio:content_list' %}">Content</a>{% endif %}
+      {% if user|can_access:'settings' %}<a class="btn btn-sm btn-outline" href="{% url 'studio:settings' %}">Settings</a>{% endif %}
+      {% if user|can_access:'website_builder' %}<a class="btn btn-sm btn-outline" href="{% url 'studio:cms_page_list' %}">Website Builder</a>{% endif %}
+      {% if user|can_access:'face_delivery' %}<a class="btn btn-sm btn-outline" href="{% url 'face_delivery:dashboard' %}">AI Delivery</a>{% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

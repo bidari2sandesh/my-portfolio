@@ -1,0 +1,195 @@
+{% extends 'base_public.html' %}
+{% load static %}
+{% block title %}My Gallery Dashboard{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/client_portal.css' %}" />{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container portal-shell">
+    <div class="portal-hero">
+      <div class="page-intro">
+        <span class="portal-kicker">Client Dashboard</span>
+        <h1 class="section-title">Welcome back, {{ request.user.display_name }}</h1>
+        <p class="section-subtitle">Manage your account, register your face, unlock event access, and view only the photos where you appear.</p>
+      </div>
+      <div class="portal-actions">
+        <a class="btn btn-outline" href="{% url 'face_delivery:client_profile' %}">Edit Profile</a>
+        <a class="btn btn-primary" href="{% url 'face_delivery:client_face_profile' %}">{% if face_profile and face_profile.verified %}Update Face{% else %}Register Face{% endif %}</a>
+      </div>
+    </div>
+
+    <div class="portal-stats">
+      <div class="portal-stat"><span>Authorized Events</span><strong data-countup="{{ authorized_event_count }}">{{ authorized_event_count }}</strong></div>
+      <div class="portal-stat"><span>Total Matched Photos</span><strong data-countup="{{ total_matches }}">{{ total_matches }}</strong></div>
+      <div class="portal-stat"><span>Searches Run</span><strong data-countup="{{ search_count }}">{{ search_count }}</strong></div>
+      <div class="portal-stat"><span>Face Status</span><strong>{% if face_profile and face_profile.verified %}Ready{% else %}Needed{% endif %}</strong></div>
+    </div>
+
+    <section class="portal-card portal-card--feature">
+      <div class="section-head">
+        <div>
+          <span class="card-kicker">Client Journey</span>
+          <h2 class="portal-heading">Your delivery progress</h2>
+        </div>
+      </div>
+      <div class="portal-progress">
+        <div class="portal-progress-item {% if authorized_event_count %}is-complete{% endif %}">
+          <div class="portal-progress-item__index">01</div>
+          <div>
+            <strong>Event access ready</strong>
+            <p>{% if authorized_event_count %}Your private events are unlocked and ready to open.{% else %}Add an access code, booking ID, or invitation token to unlock your gallery.{% endif %}</p>
+          </div>
+        </div>
+        <div class="portal-progress-item {% if face_profile and face_profile.verified %}is-complete{% endif %}">
+          <div class="portal-progress-item__index">02</div>
+          <div>
+            <strong>Face profile prepared</strong>
+            <p>{% if face_profile and face_profile.verified %}Your verified face profile is ready for one-click matching.{% else %}Register your face once to unlock faster private photo search.{% endif %}</p>
+          </div>
+        </div>
+        <div class="portal-progress-item {% if search_count %}is-complete{% endif %}">
+          <div class="portal-progress-item__index">03</div>
+          <div>
+            <strong>Search your memories</strong>
+            <p>{% if search_count %}You have already started matching photos from your unlocked events.{% else %}Open an event gallery to search for the photos where you appear.{% endif %}</p>
+          </div>
+        </div>
+        <div class="portal-progress-item {% if recent_downloads %}is-complete{% endif %}">
+          <div class="portal-progress-item__index">04</div>
+          <div>
+            <strong>Download your collection</strong>
+            <p>{% if recent_downloads %}Your matched photo downloads are already being collected in your account history.{% else %}Once you save photos, your premium download history will appear here automatically.{% endif %}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="portal-grid">
+      <section class="portal-card">
+        <span class="card-kicker">Event Access</span>
+        <h3>Unlock An Event</h3>
+        <p class="portal-subtle">Enter an event code, booking ID, or private invitation token shared by the admin team.</p>
+        <form method="post" action="{% url 'face_delivery:client_event_claim' %}" class="portal-form">
+          {% csrf_token %}
+          {% if claim_form.non_field_errors %}
+            <div class="portal-pill portal-pill-alert">{{ claim_form.non_field_errors|join:', ' }}</div>
+          {% endif %}
+          <div>
+            {{ claim_form.access_code.label_tag }}
+            {{ claim_form.access_code }}
+            {% if claim_form.access_code.errors %}<div class="portal-pill portal-pill-alert portal-inline-feedback">{{ claim_form.access_code.errors|join:', ' }}</div>{% endif %}
+          </div>
+          <button class="btn btn-primary" type="submit">Add Event Access</button>
+        </form>
+      </section>
+
+      <section class="portal-card">
+        <span class="card-kicker">Face Profile</span>
+        <h3>Your Face Profile</h3>
+        {% if face_profile and face_profile.face_image %}
+          <div class="portal-face-row">
+            <img class="portal-face-preview" src="{{ face_profile.preview_url }}" alt="Registered face" />
+            <div>
+              <p class="portal-subtle">Your registered face is used only to match photos within events you are authorized to access.</p>
+              <div class="portal-pill-row">
+                <span class="portal-pill portal-pill-success">Verified</span>
+                <span class="portal-pill">{{ face_profile.get_capture_method_display }}</span>
+              </div>
+              <div class="portal-action-spacer">
+                <a class="btn btn-primary" href="{% url 'face_delivery:client_face_profile' %}">Update Registered Face</a>
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <div class="portal-empty">Register your face once to start instant event matching with one click.</div>
+          <div class="portal-action-spacer">
+            <a class="btn btn-primary" href="{% url 'face_delivery:client_face_profile' %}">Register Face Now</a>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+
+    <section class="portal-card">
+      <div class="section-head">
+        <div>
+          <span class="card-kicker">My Events</span>
+          <h2 class="portal-heading">Unlocked wedding access</h2>
+        </div>
+      </div>
+      {% if accesses %}
+        <div class="portal-event-grid">
+          {% for access in accesses %}
+            <article class="portal-card portal-event-card">
+              <div>
+                <span class="portal-kicker">{{ access.event.get_event_type_display }}</span>
+                <h3 class="portal-event-title">{{ access.event.client_name }}</h3>
+                <div class="portal-event-meta">
+                  <span>{{ access.event.event_date }} at {{ access.event.location }}</span>
+                  <span>Access code: {{ access.access_code }}</span>
+                </div>
+              </div>
+              <div class="portal-pill-row">
+                <span class="portal-pill {% if access.is_active %}portal-pill-success{% else %}portal-pill-alert{% endif %}">{% if access.is_active %}Active{% else %}Disabled{% endif %}</span>
+                {% if access.claimed_at %}<span class="portal-pill">Claimed {{ access.claimed_at|date:"M j, Y" }}</span>{% endif %}
+              </div>
+              <div class="portal-actions">
+                <a class="btn btn-primary" href="{% url 'face_delivery:client_event_gallery' access.event_id %}">Open Gallery</a>
+                <a class="btn" href="{% url 'face_delivery:client_event_invite' access.invitation_token %}">Refresh Invite</a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="portal-empty">No event access has been added yet. Use your event code, booking ID, or invitation token above.</div>
+      {% endif %}
+    </section>
+
+    <div class="portal-grid">
+      <section class="portal-card">
+        <span class="card-kicker">Search Activity</span>
+        <h3>Recent Searches</h3>
+        {% if recent_searches %}
+          <div class="portal-list">
+            {% for item in recent_searches %}
+              <div class="portal-list-item">
+                <div>
+                  <strong>{{ item.event.client_name }}</strong>
+                  <div class="portal-subtle">{{ item.created_at }}</div>
+                </div>
+                <div class="portal-pill-row">
+                  <span class="portal-pill">{{ item.get_capture_method_display }}</span>
+                  <span class="portal-pill">{{ item.matched_photo_count }} match(es)</span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="portal-empty">No searches yet. Open an event and start with your registered face or a fresh selfie.</div>
+        {% endif %}
+      </section>
+
+      <section class="portal-card">
+        <span class="card-kicker">Downloads</span>
+        <h3>Recent Downloads</h3>
+        {% if recent_downloads %}
+          <div class="portal-list">
+            {% for item in recent_downloads %}
+              <div class="portal-list-item">
+                <div>
+                  <strong>{{ item.event.client_name }}</strong>
+                  <div class="portal-subtle">{{ item.created_at }}</div>
+                </div>
+                <div class="portal-pill-row">
+                  <span class="portal-pill">{{ item.get_download_type_display }}</span>
+                  <span class="portal-pill">{{ item.downloaded_photo_count }} photo(s)</span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="portal-empty">Your downloads will appear here after you save matched photos.</div>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</section>
+{% endblock %}

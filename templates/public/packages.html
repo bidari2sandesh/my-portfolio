@@ -1,0 +1,63 @@
+{% extends 'base_public.html' %}
+{% block title %}Packages{% endblock %}
+{% block content %}
+<section class="page-banner">
+  <div class="container page-banner__grid">
+    <div class="page-intro">
+      <span class="section-kicker">Signature Collections</span>
+      <h1>Collections designed to feel transparent, luxurious, and beautifully easy to compare.</h1>
+      <p class="section-subtitle">Explore elevated options for every style of celebration, each presented with trust, clarity, and romantic polish.</p>
+    </div>
+    <div class="page-banner__stats">
+      <div class="stats-card"><strong data-countup="{{ packages|length }}">{{ packages|length }}</strong><span>Available collections</span></div>
+      <div class="stats-card"><strong data-countup="{{ services|length }}">{{ services|length }}</strong><span>Service pairings</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--sage">
+  <div class="container">
+    <div class="package-grid">
+      {% for item in packages %}
+        {% include 'public/components/package_card.html' with item=item %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--cream">
+  <div class="container">
+    <div class="split-layout">
+      <div class="stack-lg">
+        <div class="page-intro">
+          <span class="section-kicker">What's Included</span>
+          <h2>Collections are easy to scan, yet flexible enough for custom planning.</h2>
+          <p class="section-subtitle">Each collection is supported by complementary services and visual inspiration so couples can plan with clarity and confidence.</p>
+        </div>
+        <div class="service-grid service-grid--compact">
+          {% for item in services %}
+            {% include 'public/components/service_card.html' with item=item %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="showcase-grid showcase-grid--compact">
+        {% for item in gallery_items %}
+          {% include 'public/components/gallery_card.html' with item=item image_url=item.media_link cta_label='See Story' %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% include 'public/components/section_header.html' with kicker='Client Experience' title='Collections feel even stronger when trust and desire are already in the room.' subtitle='These love notes help couples feel reassured, inspired, and ready to take the next step.' center=True %}
+    <div class="testimonial-grid">
+      {% for item in testimonials %}
+        {% include 'public/components/testimonial_card.html' with item=item %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

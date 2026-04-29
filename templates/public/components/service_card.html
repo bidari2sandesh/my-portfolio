@@ -1,0 +1,23 @@
+<article class="service-card service-card--refresh">
+  <div class="service-card__media">
+    {% if item.showcase_image %}
+      <img src="{{ item.showcase_image }}" alt="{{ item.title }}" loading="lazy">
+    {% else %}
+      <div class="service-card__placeholder" aria-hidden="true">
+        <span>{{ item.title|slice:":1" }}</span>
+      </div>
+    {% endif %}
+  </div>
+  <div class="service-card__body">
+    <div class="service-card__top">
+      <span class="card-kicker">Signature service</span>
+      <span class="service-card__index">{{ forloop.counter|stringformat:"02d" }}</span>
+    </div>
+    <h3>{{ item.title }}</h3>
+    <p class="metric-copy">{{ item.description|truncatewords:24 }}</p>
+    <div class="service-card__footer">
+      <span class="service-card__tag">Tailored planning, polished coverage, and a calm event-day experience.</span>
+      <a class="btn btn-secondary btn-sm" href="{% url 'studio:contact' %}?service={{ item.title|urlencode }}">Plan This Service</a>
+    </div>
+  </div>
+</article>

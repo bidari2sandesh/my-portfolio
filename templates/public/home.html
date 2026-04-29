@@ -1,0 +1,275 @@
+{% extends 'base_public.html' %}
+{% block content %}
+<section class="home-hero">
+  <div class="container">
+    <div class="home-hero__shell">
+      <div class="home-hero__copy">
+        <span class="section-kicker">Premium Wedding Studio Experience</span>
+        <h1>{{ site_settings.hero_title|default:'A refined wedding photography and videography platform for stories, films, and elegant private delivery.' }}</h1>
+        <p>{{ site_settings.hero_subtitle|default:'The entire UI now follows a polished editorial rhythm with stronger hierarchy, graceful spacing, sticky discovery, and premium story-first presentation.' }}</p>
+
+        <div class="home-hero__actions">
+          <a class="btn btn-primary" href="{% url 'studio:portfolio' %}">Explore Wedding Stories</a>
+          <a class="btn btn-secondary" href="{% url 'studio:packages' %}">View Signature Packages</a>
+        </div>
+
+        <div class="home-hero__trust">
+          <span>Sticky premium header</span>
+          <span>Elegant light-mode UI</span>
+          <span>Responsive studio and client flows</span>
+        </div>
+
+        <div class="home-hero__stats">
+          <article class="stats-card">
+            <strong data-countup="{{ gallery_items|length }}">{{ gallery_items|length }}</strong>
+            <span>Featured stories</span>
+          </article>
+          <article class="stats-card">
+            <strong data-countup="{{ packages|length }}">{{ packages|length }}</strong>
+            <span>Signature packages</span>
+          </article>
+          <article class="stats-card">
+            <strong data-countup="{{ videos|length }}">{{ videos|length }}</strong>
+            <span>Cinematic films</span>
+          </article>
+        </div>
+      </div>
+
+      <div class="hero-slider" data-hero-slider>
+        <div class="hero-slider__viewport">
+          {% for item in gallery_items|slice:":4" %}
+            <article class="hero-slide{% if forloop.first %} is-active{% endif %}" data-hero-slide>
+              <div class="hero-slide__media">
+                {% if item.media_link %}
+                  <img src="{{ item.media_link }}" alt="{{ item.title }}" />
+                {% endif %}
+              </div>
+              <div class="hero-slide__content">
+                <span class="badge badge-soft">{{ item.get_category_display }}</span>
+                <h2>{{ item.title }}</h2>
+                <p>{{ item.description|default:'Curated with graceful spacing, stronger storytelling hierarchy, and modern wedding-brand polish.'|truncatewords:20 }}</p>
+                <div class="hero-slide__actions">
+                  <a class="btn btn-primary btn-sm" href="{% url 'studio:portfolio_detail' item.pk %}">View Story</a>
+                  <button class="btn btn-outline btn-sm" type="button" data-lightbox-src="{{ item.media_link }}" data-lightbox-alt="{{ item.title }}">Quick View</button>
+                </div>
+              </div>
+            </article>
+          {% empty %}
+            <article class="hero-slide is-active" data-hero-slide>
+              <div class="hero-slide__media hero-slide__media--placeholder"></div>
+              <div class="hero-slide__content">
+                <span class="badge badge-soft">Wedding Studio Refresh</span>
+                <h2>Cleaner storytelling layout, stronger readability, better studio flow.</h2>
+                <p>The homepage is ready to showcase weddings, films, and premium services beautifully even before more media is added.</p>
+                <div class="hero-slide__actions">
+                  <a class="btn btn-primary btn-sm" href="{% url 'studio:contact' %}">Check Availability</a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        <div class="hero-slider__controls">
+          <button class="btn btn-outline btn-sm" type="button" data-hero-prev>Previous</button>
+          <div class="hero-slider__dots">
+            {% for item in gallery_items|slice:":4" %}
+              <button class="hero-slider__dot{% if forloop.first %} is-active{% endif %}" type="button" data-hero-dot aria-label="Go to slide {{ forloop.counter }}"></button>
+            {% empty %}
+              <button class="hero-slider__dot is-active" type="button" data-hero-dot aria-label="Go to slide 1"></button>
+            {% endfor %}
+          </div>
+          <button class="btn btn-outline btn-sm" type="button" data-hero-next>Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="feature-strip">
+  <div class="container">
+    <div class="feature-strip__grid">
+      <article class="feature-strip__card">
+        <strong>Fast Discovery</strong>
+        <span>Centered search with smart suggestions for galleries, packages, blogs, and venues.</span>
+      </article>
+      <article class="feature-strip__card">
+        <strong>Sticky Premium Header</strong>
+        <span>Logo, discovery, booking actions, and wedding categories stay accessible across the site.</span>
+      </article>
+      <article class="feature-strip__card">
+        <strong>Modern Story Surfaces</strong>
+        <span>Cards, detail pages, forms, and tabs follow one premium visual system.</span>
+      </article>
+      <article class="feature-strip__card">
+        <strong>Studio Admin Ready</strong>
+        <span>Clean tables, previews, upload tools, and responsive management views.</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head section-head--commerce">
+      <div class="section-head__body">
+        <span class="section-kicker">Featured Weddings</span>
+        <h2>High-visibility stories displayed with premium editorial styling.</h2>
+        <p class="section-subtitle">Image-first cards, clean titles, soft rose accents, and elegant story actions bring the public browsing flow closer to a top-tier wedding brand platform.</p>
+      </div>
+      <a class="btn btn-secondary" href="{% url 'studio:portfolio' %}">Browse All Stories</a>
+    </div>
+
+    <div class="collection-grid">
+      {% for item in gallery_items|slice:":8" %}
+        {% include 'public/components/gallery_card.html' with item=item image_url=item.media_link %}
+      {% empty %}
+        <div class="empty-state">No stories have been published yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--muted" id="collections">
+  <div class="container">
+    <div class="section-head section-head--commerce">
+      <div class="section-head__body">
+        <span class="section-kicker">Signature Services</span>
+        <h2>Services now feel like polished wedding experiences, not basic blocks.</h2>
+      </div>
+      <a class="btn btn-outline" href="{% url 'studio:services' %}">View All Services</a>
+    </div>
+
+    <div class="service-grid">
+      {% for item in services|slice:":4" %}
+        {% include 'public/components/service_card.html' with item=item %}
+      {% empty %}
+        <div class="empty-state">Service categories will appear here once published.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head section-head--commerce">
+      <div class="section-head__body">
+        <span class="section-kicker">Signature Packages</span>
+        <h2>Premium package cards with clearer inclusions and elegant inquiry actions.</h2>
+        <p class="section-subtitle">This section showcases wedding collections with the same polished pacing while keeping the existing Django package content and workflows intact.</p>
+      </div>
+      <a class="btn btn-primary" href="{% url 'studio:packages' %}">Compare Packages</a>
+    </div>
+
+    <div class="package-grid">
+      {% for item in packages %}
+        {% include 'public/components/package_card.html' with item=item %}
+      {% empty %}
+        <div class="empty-state">Package collections will appear here once added.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--muted">
+  <div class="container">
+    <div class="section-head section-head--commerce">
+      <div class="section-head__body">
+        <span class="section-kicker">Cinematic Films</span>
+        <h2>Highlight films and motion pieces presented with cleaner hierarchy and elegant motion.</h2>
+      </div>
+      <a class="btn btn-secondary" href="{% url 'studio:films' %}">Watch All</a>
+    </div>
+
+    <div class="carousel" data-carousel data-carousel-autoplay="5000">
+      <div class="carousel__viewport" data-carousel-viewport>
+        <div class="carousel__track" data-carousel-track>
+          {% for item in videos|slice:":6" %}
+            <div class="carousel__slide" data-carousel-slide>
+              {% include 'public/components/film_card.html' with item=item image_url=item.thumbnail_link %}
+            </div>
+          {% empty %}
+            <div class="carousel__slide" data-carousel-slide>
+              <div class="empty-state">Video arrivals will appear here once available.</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="carousel__footer">
+        <div class="carousel__nav">
+          <button class="btn btn-outline btn-sm" type="button" data-carousel-prev>Previous</button>
+          <button class="btn btn-outline btn-sm" type="button" data-carousel-next>Next</button>
+        </div>
+        <div class="carousel__dots">
+          {% for item in videos|slice:":6" %}
+            <button class="carousel__dot{% if forloop.first %} is-active{% endif %}" type="button" data-carousel-dot aria-label="Go to slide {{ forloop.counter }}"></button>
+          {% empty %}
+            <button class="carousel__dot is-active" type="button" data-carousel-dot aria-label="Go to slide 1"></button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="story-banner">
+      <div class="story-banner__copy">
+        <span class="section-kicker">Unified Studio Experience</span>
+        <h2>One design language now connects the website, studio admin, private delivery, and account flows.</h2>
+        <p>From banner presentation to media tables, from login forms to gallery previews, the UI now feels cleaner, calmer, and more premium on desktop and mobile.</p>
+      </div>
+      <div class="story-banner__stats">
+        <article class="story-banner__stat">
+          <strong data-countup="{{ testimonials|length }}">{{ testimonials|length }}</strong>
+          <span>Client reviews</span>
+        </article>
+        <article class="story-banner__stat">
+          <strong data-countup="{{ team_members|length }}">{{ team_members|length }}</strong>
+          <span>Studio team</span>
+        </article>
+        <article class="story-banner__stat">
+          <strong data-countup="{{ services|length }}">{{ services|length }}</strong>
+          <span>Live services</span>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--muted">
+  <div class="container">
+    <div class="section-head section-head--commerce">
+      <div class="section-head__body">
+        <span class="section-kicker">Testimonials</span>
+        <h2>Readable, modern client stories that feel native to the new wedding brand experience.</h2>
+      </div>
+      <a class="btn btn-outline" href="{% url 'studio:testimonials' %}">Read All Testimonials</a>
+    </div>
+
+    <div class="testimonial-grid">
+      {% for item in testimonials %}
+        {% include 'public/components/testimonial_card.html' with item=item %}
+      {% empty %}
+        <div class="empty-state">Testimonials will appear here once published.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta-panel cta-panel--commerce">
+      <div class="stack-sm">
+        <span class="section-kicker">Ready To Book</span>
+        <h2>Use the refreshed interface to guide couples from discovery to inquiry with less friction and more confidence.</h2>
+        <p class="section-subtitle">The redesign stays front-end only, so the backend logic remains untouched while the user experience becomes significantly stronger.</p>
+      </div>
+      <div class="cta-panel__actions">
+        <a class="btn btn-primary" href="{% url 'studio:contact' %}">Request Availability</a>
+        <a class="btn btn-secondary" href="{% url 'face_delivery:client_login' %}">Open Client Gallery</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

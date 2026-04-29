@@ -1,0 +1,37 @@
+<article
+  class="product-card product-card--package package-card{% if item.is_featured %} package-card--featured{% endif %}"
+>
+  <div class="product-card__media">
+    {% if item.showcase_image %}
+      <img src="{{ item.showcase_image }}" alt="{{ item.name }}" loading="lazy">
+    {% else %}
+      <div class="service-card__placeholder" aria-hidden="true">
+        <span>{{ item.name|slice:":1" }}</span>
+      </div>
+    {% endif %}
+    <div class="product-card__badges">
+      <span class="badge badge-soft">{% if item.is_featured %}Most loved{% else %}Collection{% endif %}</span>
+    </div>
+  </div>
+  <div class="product-card__body">
+    <div class="product-card__meta">
+      <span class="product-card__eyebrow">Signature collection</span>
+    </div>
+    <h3 class="product-card__title">{{ item.name }}</h3>
+    <p class="product-card__description">Thoughtfully structured coverage with beautiful deliverables, elegant pacing, and clear planning support.</p>
+    <ul class="feature-list">
+      {% for feature in item.feature_list|slice:":4" %}
+        <li>{{ feature }}</li>
+      {% endfor %}
+    </ul>
+    <div class="product-card__footer">
+      {% if item.price %}
+        <strong class="product-card__price">Starting at {{ item.price }}</strong>
+      {% endif %}
+      <div class="product-card__actions">
+        <a class="btn btn-outline btn-sm" href="{% url 'studio:contact' %}?package={{ item.name|urlencode }}">Request Quote</a>
+        <a class="btn btn-primary btn-sm" href="{% url 'studio:contact' %}?package={{ item.name|urlencode }}">Book Consultation</a>
+      </div>
+    </div>
+  </div>
+</article>

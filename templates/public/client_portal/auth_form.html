@@ -1,0 +1,51 @@
+{% extends 'base_public.html' %}
+{% load static %}
+{% block title %}{{ title }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/client_portal.css' %}" />{% endblock %}
+{% block content %}
+<section class="auth-hero">
+  <div class="container auth-shell">
+    <div class="auth-stage card auth-unified-card">
+      <div class="auth-unified-layout">
+        <div class="auth-unified-copy">
+          <span class="portal-kicker">Client Portal</span>
+          <h1 class="section-title auth-title">{{ title }}</h1>
+          <p class="section-subtitle auth-subtitle">{{ subtitle }}</p>
+          <p class="auth-caption">Secure gallery access, private event results, and polished delivery management from any device.</p>
+          <div class="auth-role-list">
+            <div class="auth-role-item">
+              <strong>Private event access</strong>
+              <span>Open only the galleries and deliveries connected to your booking or invitation link.</span>
+            </div>
+            <div class="auth-role-item">
+              <strong>Luxury delivery flow</strong>
+              <span>Review matched galleries, secure downloads, and a polished account experience from any device.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-form-panel">
+          <form method="post" class="portal-form auth-form-grid">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+              <div class="field-error field-error--block">{{ form.non_field_errors|join:', ' }}</div>
+            {% endif %}
+            {% for field in form %}
+              {% include 'public/components/form_field.html' with field=field %}
+            {% endfor %}
+            <button class="btn btn-primary auth-submit" type="submit">{{ submit_label|default:'Continue' }}</button>
+          </form>
+
+          <div class="auth-support-links">
+            {% if secondary_url and secondary_label %}<a href="{{ secondary_url }}">{{ secondary_label }}</a>{% endif %}
+            {% if request.resolver_match.url_name == 'client_login' %}
+              <a href="{% url 'face_delivery:client_password_reset' %}">Forgot password?</a>
+            {% endif %}
+            <a href="{% url 'studio:home' %}">Back to home</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

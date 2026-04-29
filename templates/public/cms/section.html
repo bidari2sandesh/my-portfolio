@@ -1,0 +1,310 @@
+{% if section.section_type == 'hero' %}
+  <section class="section section--cream">
+    <div class="container">
+      <div class="split-layout">
+        <div class="page-intro">
+          {% if section.eyebrow %}<span class="section-kicker">{{ section.eyebrow }}</span>{% endif %}
+          {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+          {% if section.subheading %}<p class="section-subtitle">{{ section.subheading }}</p>{% endif %}
+          {% if section.body %}<p class="metric-copy">{{ section.body }}</p>{% endif %}
+          <div class="cluster">
+            {% if section.button_label and section.button_url %}
+              <a class="btn btn-primary" href="{{ section.button_url }}">{{ section.button_label }}</a>
+            {% endif %}
+            {% if section.secondary_button_label and section.secondary_button_url %}
+              <a class="btn btn-secondary" href="{{ section.secondary_button_url }}">{{ section.secondary_button_label }}</a>
+            {% endif %}
+          </div>
+        </div>
+        <div class="page-banner__media">
+          {% if section.media_link %}
+            <img src="{{ section.media_link }}" alt="{{ section.heading|default:section.name }}">
+          {% else %}
+            <div class="hero-fallback-panel">
+              <span class="card-kicker">Visual moodboard</span>
+              <h3>Curate this section with a wedding image, film still, or editorial portrait.</h3>
+              <p>Until media is added, the page still presents a polished planning overview with live content counts and premium spacing.</p>
+              <div class="hero-fallback-panel__stats">
+                {% if gallery_items %}<span>{{ gallery_items|length }} stories live</span>{% endif %}
+                {% if packages %}<span>{{ packages|length }} collections available</span>{% endif %}
+                {% if services %}<span>{{ services|length }} services ready</span>{% endif %}
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+{% elif section.section_type == 'rich_text' %}
+  <section class="section">
+    <div class="container">
+      <div class="section-panel">
+        <div class="page-intro">
+          {% if section.eyebrow %}<span class="section-kicker">{{ section.eyebrow }}</span>{% endif %}
+          {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+          {% if section.subheading %}<p class="section-subtitle">{{ section.subheading }}</p>{% endif %}
+          {% if section.body %}<div class="metric-copy">{{ section.body|linebreaksbr }}</div>{% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+{% elif section.section_type == 'feature_grid' %}
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__body">
+          {% if section.eyebrow %}<span class="section-kicker">{{ section.eyebrow }}</span>{% endif %}
+          {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+          {% if section.subheading %}<p class="section-subtitle">{{ section.subheading }}</p>{% endif %}
+        </div>
+      </div>
+      <div class="cms-feature-grid">
+        {% for feature in section.content_json.features %}
+          <article class="cms-feature-card card">
+            {% if feature.icon %}<span class="cms-feature-card__icon">{{ feature.icon }}</span>{% endif %}
+            {% if feature.title %}<h3>{{ feature.title }}</h3>{% endif %}
+            {% if feature.description %}<p class="metric-copy">{{ feature.description }}</p>{% endif %}
+          </article>
+        {% empty %}
+          <div class="empty-state">Add feature items to the section content JSON to populate this grid.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% elif section.section_type == 'gallery_grid' %}
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__body">
+          {% if section.eyebrow %}<span class="section-kicker">{{ section.eyebrow }}</span>{% endif %}
+          {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+          {% if section.subheading %}<p class="section-subtitle">{{ section.subheading }}</p>{% endif %}
+        </div>
+      </div>
+
+      {% if cms_page.system_key == 'portfolio' %}
+        <form method="get" class="portfolio-filter-bar" aria-label="Portfolio category filter">
+          <div class="portfolio-filter-field">
+            <label class="portfolio-filter-label" for="portfolio-category">Choose a celebration type</label>
+            <select id="portfolio-category" name="category" class="form-select portfolio-filter-select">
+              <option value="all" {% if active_category == 'all' %}selected{% endif %}>All</option>
+              <option value="wedding" {% if active_category == 'wedding' %}selected{% endif %}>Wedding</option>
+              <option value="pre-wedding" {% if active_category == 'pre-wedding' %}selected{% endif %}>Pre-Wedding</option>
+              <option value="reception" {% if active_category == 'reception' %}selected{% endif %}>Reception</option>
+              <option value="engagement" {% if active_category == 'engagement' %}selected{% endif %}>Engagement</option>
+              <option value="event" {% if active_category == 'event' %}selected{% endif %}>Event</option>
+              <option value="cinematic-film" {% if active_category == 'cinematic-film' %}selected{% endif %}>Cinematic Film</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" type="submit">Filter</button>
+        </form>
+      {% endif %}
+
+      <div class="showcase-grid{% if cms_page.system_key == 'portfolio' %} showcase-grid--portfolio{% endif %}">
+        {% for item in gallery_items %}
+          {% include 'public/components/gallery_card.html' with item=item image_url=item.media_link %}
+        {% empty %}
+          <div class="empty-state">No wedding stories are available for this section yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% elif section.section_type == 'services_grid' %}
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__body">
+          {% if section.eyebrow %}<span class="section-kicker">{{ section.eyebrow }}</span>{% endif %}
+          {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+          {% if section.subheading %}<p class="section-subtitle">{{ section.subheading }}</p>{% endif %}
+        </div>
+      </div>
+      <div class="service-grid">
+        {% for item in services %}
+          {% include 'public/components/service_card.html' with item=item %}
+        {% empty %}
+          <div class="empty-state">No services are available for this section yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% elif section.section_type == 'packages_grid' %}
+  <section class="section section--sage">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__body">
+          {% if section.eyebrow %}<span class="section-kicker">{{ section.eyebrow }}</span>{% endif %}
+          {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+          {% if section.subheading %}<p class="section-subtitle">{{ section.subheading }}</p>{% endif %}
+        </div>
+      </div>
+      <div class="package-grid">
+        {% for item in packages %}
+          {% include 'public/components/package_card.html' with item=item %}
+        {% empty %}
+          <div class="empty-state">No collections are available for this section yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% elif section.section_type == 'videos_grid' %}
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__body">
+          {% if section.eyebrow %}<span class="section-kicker">{{ section.eyebrow }}</span>{% endif %}
+          {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+          {% if section.subheading %}<p class="section-subtitle">{{ section.subheading }}</p>{% endif %}
+        </div>
+      </div>
+      <div class="showcase-grid showcase-grid--wide">
+        {% for item in videos %}
+          {% include 'public/components/film_card.html' with item=item image_url=item.thumbnail_link %}
+        {% empty %}
+          <div class="empty-state">No films are available for this section yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% elif section.section_type == 'testimonials_grid' %}
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__body">
+          {% if section.eyebrow %}<span class="section-kicker">{{ section.eyebrow }}</span>{% endif %}
+          {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+          {% if section.subheading %}<p class="section-subtitle">{{ section.subheading }}</p>{% endif %}
+        </div>
+      </div>
+      <div class="testimonial-grid">
+        {% for item in testimonials %}
+          {% include 'public/components/testimonial_card.html' with item=item %}
+        {% empty %}
+          <div class="empty-state">No testimonials are available for this section yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% elif section.section_type == 'team_grid' %}
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__body">
+          {% if section.eyebrow %}<span class="section-kicker">{{ section.eyebrow }}</span>{% endif %}
+          {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+          {% if section.subheading %}<p class="section-subtitle">{{ section.subheading }}</p>{% endif %}
+        </div>
+      </div>
+      <div class="team-grid">
+        {% for item in team_members %}
+          {% include 'public/components/team_card.html' with item=item %}
+        {% empty %}
+          <div class="empty-state">No team members are available for this section yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% elif section.section_type == 'contact_panel' %}
+  <section class="section section--cream">
+    <div class="container">
+      <aside class="contact-sidebar card">
+        {% if section.eyebrow %}<span class="card-kicker">{{ section.eyebrow }}</span>{% endif %}
+        {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+        {% if section.subheading %}<p class="metric-copy">{{ section.subheading }}</p>{% endif %}
+        <div class="contact-list">
+          {% if contact_detail.address %}
+            <div class="contact-list__item"><strong>Visit</strong><span>{{ contact_detail.address }}</span></div>
+          {% endif %}
+          {% if contact_detail.phone %}
+            <div class="contact-list__item"><strong>Call</strong><a href="tel:{{ contact_detail.phone }}">{{ contact_detail.phone }}</a></div>
+          {% endif %}
+          {% if contact_detail.email %}
+            <div class="contact-list__item"><strong>Email</strong><a href="mailto:{{ contact_detail.email }}">{{ contact_detail.email }}</a></div>
+          {% endif %}
+        </div>
+      </aside>
+    </div>
+  </section>
+{% elif section.section_type == 'booking_form' %}
+  <section class="section">
+    <div class="container">
+      <section class="form-card form-card--light">
+        {% if section.eyebrow %}<span class="card-kicker">{{ section.eyebrow }}</span>{% endif %}
+        {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+        {% if section.subheading %}<p class="metric-copy">{{ section.subheading }}</p>{% endif %}
+        {% if booking_form %}
+          <form method="post" class="form-layout">
+            {% csrf_token %}
+            {% include 'public/components/form_field.html' with field=booking_form.client_name %}
+            {% include 'public/components/form_field.html' with field=booking_form.email %}
+            {% include 'public/components/form_field.html' with field=booking_form.phone %}
+            {% include 'public/components/form_field.html' with field=booking_form.event_type %}
+            {% include 'public/components/form_field.html' with field=booking_form.event_date %}
+            {% include 'public/components/form_field.html' with field=booking_form.location %}
+            {% include 'public/components/form_field.html' with field=booking_form.message wide=True %}
+            <button class="btn btn-primary" type="submit" name="submit_booking">Request Availability</button>
+          </form>
+        {% else %}
+          <div class="empty-state">This section expects a booking form in the page context.</div>
+        {% endif %}
+      </section>
+    </div>
+  </section>
+{% elif section.section_type == 'inquiry_form' %}
+  <section class="section">
+    <div class="container">
+      <section class="form-card form-card--light">
+        {% if section.eyebrow %}<span class="card-kicker">{{ section.eyebrow }}</span>{% endif %}
+        {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+        {% if section.subheading %}<p class="metric-copy">{{ section.subheading }}</p>{% endif %}
+        {% if inquiry_form %}
+          <form method="post" class="form-layout">
+            {% csrf_token %}
+            {% include 'public/components/form_field.html' with field=inquiry_form.name %}
+            {% include 'public/components/form_field.html' with field=inquiry_form.email %}
+            {% include 'public/components/form_field.html' with field=inquiry_form.phone %}
+            {% include 'public/components/form_field.html' with field=inquiry_form.inquiry_type %}
+            {% include 'public/components/form_field.html' with field=inquiry_form.message wide=True %}
+            <button class="btn btn-secondary" type="submit" name="submit_inquiry">Send Inquiry</button>
+          </form>
+        {% else %}
+          <div class="empty-state">This section expects an inquiry form in the page context.</div>
+        {% endif %}
+      </section>
+    </div>
+  </section>
+{% elif section.section_type == 'cta' %}
+  <section class="section">
+    <div class="container">
+      <div class="cta-panel">
+        <div class="stack-sm">
+          {% if section.eyebrow %}<span class="section-kicker">{{ section.eyebrow }}</span>{% endif %}
+          {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+          {% if section.subheading %}<p class="section-subtitle">{{ section.subheading }}</p>{% endif %}
+          {% if section.body %}<p class="metric-copy">{{ section.body|linebreaksbr }}</p>{% endif %}
+        </div>
+        <div class="cta-panel__actions">
+          {% if section.button_label and section.button_url %}<a class="btn btn-primary" href="{{ section.button_url }}">{{ section.button_label }}</a>{% endif %}
+          {% if section.secondary_button_label and section.secondary_button_url %}<a class="btn btn-secondary" href="{{ section.secondary_button_url }}">{{ section.secondary_button_label }}</a>{% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+{% elif section.section_type == 'custom_html' %}
+  <section class="section">
+    <div class="container">
+      {{ section.body|safe }}
+    </div>
+  </section>
+{% else %}
+  <section class="section">
+    <div class="container">
+      <div class="section-panel">
+        {% if section.eyebrow %}<span class="section-kicker">{{ section.eyebrow }}</span>{% endif %}
+        {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+        {% if section.subheading %}<p class="section-subtitle">{{ section.subheading }}</p>{% endif %}
+        {% if section.body %}<div class="metric-copy">{{ section.body|linebreaksbr }}</div>{% endif %}
+      </div>
+    </div>
+  </section>
+{% endif %}

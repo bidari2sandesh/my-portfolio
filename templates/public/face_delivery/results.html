@@ -1,0 +1,80 @@
+{% extends 'base_public.html' %}
+{% load static %}
+{% load face_delivery_tags %}
+{% block title %}Matched Photos{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/face_delivery.css' %}" />{% endblock %}
+{% block extra_js %}<script src="{% static 'js/face_delivery.js' %}"></script>{% if poll_results %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container delivery-shell">
+    <div class="delivery-hero">
+      <div class="page-intro">
+        <span class="delivery-kicker">Matched Gallery</span>
+        <h1>{{ event.client_name }} Results</h1>
+        <p class="delivery-subtle">These results are private to your search session and this event token.</p>
+      </div>
+      <div class="delivery-toolbar">
+        <a class="btn btn-outline" href="{% url 'face_delivery:client_event' access.access_token %}">Start New Search</a>
+      </div>
+    </div>
+
+    {% if search.processed_status == 'processing' or search.processed_status == 'pending' %}
+      <section class="delivery-panel">
+        <div class="delivery-progress">
+          <span class="delivery-spinner"></span>
+          <div>
+            <strong>We're matching your face against this event gallery.</strong>
+            <div class="delivery-subtle">This page refreshes automatically while the search completes.</div>
+          </div>
+        </div>
+      </section>
+    {% elif search.processed_status == 'failed' %}
+      <section class="delivery-panel">
+        <h3>We Couldn't Match This Search</h3>
+        <p class="delivery-subtle">{{ search.error_message }}</p>
+        <a class="btn btn-primary" href="{% url 'face_delivery:client_event' access.access_token %}">Try Another Selfie</a>
+      </section>
+    {% elif matches %}
+      <section class="delivery-panel">
+        <div class="delivery-select-bar">
+          <div>
+            <span class="card-kicker">Matched Gallery</span>
+            <h3 class="delivery-heading">Matched Photos</h3>
+            <p class="delivery-subtle delivery-copy">{{ search.matched_photo_count }} photo(s) matched your face for this event. Public links can preview watermarked images only.</p>
+          </div>
+        </div>
+
+        <div class="delivery-gallery">
+          {% for item in matches %}
+            <article class="card delivery-card">
+              {% url 'face_delivery:secure_photo_public' access.access_token search.search_token item.photo_id as preview_url %}
+              <img src="{{ preview_url }}" alt="Matched photo {{ forloop.counter }}" loading="lazy" data-lightbox-src="{{ preview_url }}" data-lightbox-alt="Matched photo {{ forloop.counter }}" />
+              <div class="delivery-overlay"></div>
+              <div class="delivery-card-body">
+                <div class="delivery-match-score">Match Score {{ item.similarity_score|floatformat:3 }}</div>
+                <div class="delivery-meta">{{ item.photo.original_name|default:item.photo.original_image.name|basename }}</div>
+                <div class="delivery-actions">
+                  <button class="btn btn-sm" type="button" data-lightbox-src="{{ preview_url }}" data-lightbox-alt="Matched photo {{ forloop.counter }}">Preview</button>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% else %}
+      <section class="delivery-panel">
+        <h3>No Matching Photos Found</h3>
+        <p class="delivery-subtle">We couldn't find any confident matches for this selfie in the current event gallery. Try another clearer image with a single face.</p>
+        <a class="btn btn-primary" href="{% url 'face_delivery:client_event' access.access_token %}">Try Another Search</a>
+      </section>
+    {% endif %}
+  </div>
+</section>
+
+<div class="portal-lightbox" data-lightbox-modal>
+  <div class="portal-lightbox-frame">
+    <button class="btn portal-lightbox-close" type="button" data-lightbox-close>Close</button>
+    <img class="portal-lightbox-image" src="" alt="" data-lightbox-image />
+  </div>
+</div>
+{% endblock %}

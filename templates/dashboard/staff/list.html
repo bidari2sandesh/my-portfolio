@@ -1,0 +1,28 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Staff</span>
+    <h1>Staff management</h1>
+    <p class="subtle">Oversee usernames, roles, account status, and password reset access for every team member.</p>
+  </div>
+  <div class="toolbar">
+    <a class="btn btn-primary" href="{% url 'studio:staff_create' %}">Create Staff</a>
+  </div>
+</div>
+
+<section class="card">
+  <div class="section-head">
+    <div>
+      <span class="card-kicker">Team Directory</span>
+      <h3>Studio team accounts</h3>
+    </div>
+  </div>
+  <div class="table-wrap">
+  <table><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  {% for item in items %}
+  <tr><td>{{ item.display_name }}</td><td>{{ item.username }}</td><td>{{ item.role|default:'-' }}</td><td><span class="badge">{{ item.status }}</span></td><td class="actions"><a class="btn btn-sm btn-outline" href="{% url 'studio:staff_edit' item.id %}">Edit</a><a class="btn btn-sm btn-outline" href="{% url 'studio:staff_reset_password' item.id %}">Reset Password</a><form method="post" action="{% url 'studio:staff_delete' item.id %}">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Delete</button></form></td></tr>
+  {% empty %}<tr><td colspan="5">No staff users found.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

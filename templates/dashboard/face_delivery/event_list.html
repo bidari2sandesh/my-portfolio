@@ -1,0 +1,53 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+{% block title %}AI Delivery Events{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/face_delivery.css' %}" />{% endblock %}
+{% block dashboard_content %}
+<div class="delivery-hero">
+  <div>
+    <span class="delivery-kicker">Event Workspaces</span>
+    <h1>Face Delivery Events</h1>
+    <p class="delivery-subtle">Every booking gets a secure delivery link and a private photo-matching workspace.</p>
+  </div>
+  <div class="delivery-toolbar">
+    <a class="btn" href="{% url 'face_delivery:dashboard' %}">Overview</a>
+  </div>
+</div>
+
+<form method="get" class="search-row">
+  <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search client, email, phone, or location" />
+  <select name="status">
+    <option value="">Booking status</option>
+    <option value="new">New</option>
+    <option value="contacted">Contacted</option>
+    <option value="confirmed">Confirmed</option>
+    <option value="completed">Completed</option>
+    <option value="cancelled">Cancelled</option>
+  </select>
+  <button class="btn btn-primary" type="submit">Filter</button>
+  <a class="btn" href="{% url 'face_delivery:event_list' %}">Reset</a>
+</form>
+
+<section class="delivery-panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Client</th><th>Event</th><th>Photos</th><th>Processed</th><th>Failed</th><th>Searches</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>{{ item.client_name }}<br><small>{{ item.email }} / {{ item.phone }}</small></td>
+            <td>{{ item.get_event_type_display }}<br><small>{{ item.event_date }} / {{ item.location }}</small></td>
+            <td>{{ item.photo_count }}</td>
+            <td>{{ item.processed_count }}</td>
+            <td>{{ item.failed_count }}</td>
+            <td>{{ item.search_count }}</td>
+            <td><a class="btn btn-sm" href="{% url 'face_delivery:event_detail' item.id %}">Open</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7">No event workspaces matched the current filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

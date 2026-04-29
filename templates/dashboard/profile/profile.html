@@ -1,0 +1,103 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+{% block dashboard_content %}
+<div class="dashboard-form-shell">
+  <div class="page-hero">
+    <div>
+      <span class="eyebrow">Profile</span>
+      <h1>Account presentation and security</h1>
+      <p class="subtle">Keep your account details accurate and your workspace access secure.</p>
+    </div>
+  </div>
+
+  <section class="dashboard-section-card dashboard-section-card--compact">
+    <span class="card-kicker">Profile Details</span>
+    <form method="post" enctype="multipart/form-data" class="dashboard-form-grid">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="flash">{{ form.non_field_errors|join:', ' }}</div>
+      {% endif %}
+      {% for hidden in form.hidden_fields %}
+        {{ hidden }}
+      {% endfor %}
+
+      <div class="dashboard-profile-editor">
+        <div class="dashboard-profile-editor__rail">
+          <article class="dashboard-profile-editor__summary">
+            <span class="card-kicker">Workspace Badge</span>
+            <div
+              class="dashboard-profile-editor__avatar"
+              data-profile-photo-preview
+              data-profile-initial="{{ request.user.display_name|slice:':1'|default:'A' }}"
+            >
+              {% if request.user.profile_photo_display_url %}
+                <img src="{{ request.user.profile_photo_display_url }}" alt="{{ request.user.display_name }}">
+              {% else %}
+                <span>{{ request.user.display_name|slice:":1"|default:"A" }}</span>
+              {% endif %}
+            </div>
+            <div class="dashboard-profile-editor__identity">
+              <strong>{{ request.user.display_name }}</strong>
+              <span>
+                {% if request.user.is_superuser %}
+                  Super Admin
+                {% elif request.user.role %}
+                  {{ request.user.role.name }}
+                {% else %}
+                  Team Member
+                {% endif %}
+              </span>
+            </div>
+            <p class="subtle">This photo appears in the sidebar and shared workspace account areas across the admin panels.</p>
+          </article>
+
+          <article class="dashboard-profile-editor__cropper-card">
+            <div class="form-field{% if form.profile_image.errors %} has-error{% endif %}">
+              <label for="{{ form.profile_image.id_for_label }}">{{ form.profile_image.label }}</label>
+              {{ form.profile_image }}
+              {% if form.profile_image.help_text %}
+                <div class="field-help">{{ form.profile_image.help_text }}</div>
+              {% endif %}
+              {% if form.profile_image.errors %}
+                <div class="field-error">{{ form.profile_image.errors|join:', ' }}</div>
+              {% endif %}
+            </div>
+
+            <div class="dashboard-profile-cropper" data-profile-cropper>
+              <div class="dashboard-profile-cropper__stage" data-profile-crop-stage>
+                <img src="" alt="Profile crop preview" data-profile-crop-image hidden>
+                <div class="dashboard-profile-cropper__empty" data-profile-crop-empty>
+                  <strong>Upload a profile photo</strong>
+                  <span>Choose an image, then drag it inside the frame so your workspace badge looks right.</span>
+                </div>
+              </div>
+
+              <div class="dashboard-profile-cropper__controls">
+                <label class="dashboard-profile-cropper__zoom">
+                  <span>Zoom</span>
+                  <input type="range" min="1" max="3" step="0.01" value="1" data-profile-crop-zoom disabled>
+                </label>
+                <p class="subtle">The square crop is used everywhere your HMC account photo is shown.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="dashboard-field-grid">
+        {% for field in form.visible_fields %}
+          {% if field.name != 'profile_image' %}
+            {% include 'public/components/form_field.html' with field=field password_toggle=True %}
+          {% endif %}
+        {% endfor %}
+        </div>
+      </div>
+
+      <div class="dashboard-sticky-actions">
+        <button class="btn btn-primary" type="submit">Update Profile</button>
+        <a href="{% url 'studio:password_change' %}" class="btn btn-outline">Change Password</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/dashboard_profile.js' %}"></script>{% endblock %}

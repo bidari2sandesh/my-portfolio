@@ -1,0 +1,440 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+{% block dashboard_content %}
+{{ theme_defaults_payload|json_script:"theme-defaults-data" }}
+{{ theme_current_payload|json_script:"theme-current-data" }}
+
+<div class="page-hero">
+  <div>
+    <span class="eyebrow">Design Settings</span>
+    <h1>Global colors, fonts, and design controls</h1>
+    <p class="subtle">Change the brand system once and the public website, admin dashboard, staff workspace, client portal, auth pages, cards, tables, forms, buttons, charts, and navigation all update from the same saved theme.</p>
+  </div>
+  <div class="theme-header-status" data-theme-header-status>
+    <div class="theme-header-status__copy">
+      <span class="card-kicker">Active Theme</span>
+      <strong data-theme-active-label>{{ theme_active_name }}</strong>
+      <span class="subtle">
+        {% if theme_active_kind == 'preset' %}
+          A saved custom theme is currently live across the full project.
+        {% elif theme_active_kind == 'default' %}
+          Safe fallback defaults are active across the website and dashboards.
+        {% else %}
+          A custom live mix is active across the website and dashboards.
+        {% endif %}
+      </span>
+    </div>
+    <div class="theme-header-status__palette" data-theme-active-palette>
+      {% for color in theme_active_palette %}
+        <span class="theme-mini-swatch" style="--theme-swatch: {{ color }}"></span>
+      {% endfor %}
+    </div>
+    <span class="theme-unsaved-indicator" data-theme-dirty-indicator hidden>Unsaved changes</span>
+  </div>
+</div>
+
+<div class="grid grid-2 theme-settings-shell">
+  <section class="dashboard-section-card theme-settings-main">
+    <div class="section-head">
+      <div>
+        <span class="card-kicker">Theme Engine</span>
+        <h3>Centralized global design system</h3>
+      </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="dashboard-form-grid" data-theme-settings data-theme-active-name="{{ theme_active_name }}">
+      {% csrf_token %}
+      {% for hidden in settings_form.hidden_fields %}
+        {{ hidden }}
+      {% endfor %}
+      {% for hidden in contact_form.hidden_fields %}
+        {{ hidden }}
+      {% endfor %}
+
+      {% if settings_form.non_field_errors %}
+        <div class="field-error field-error--block">{{ settings_form.non_field_errors|join:', ' }}</div>
+      {% endif %}
+      {% if contact_form.non_field_errors %}
+        <div class="field-error field-error--block">{{ contact_form.non_field_errors|join:', ' }}</div>
+      {% endif %}
+
+      <div class="theme-form-banner" data-theme-form-banner>
+        <div class="theme-form-banner__copy">
+          <strong data-theme-banner-title>{{ theme_active_name }}</strong>
+          <span class="subtle" data-theme-banner-note>Changes preview live here before they are committed to the entire platform.</span>
+        </div>
+        <div class="theme-form-banner__meta">
+          <span class="theme-unsaved-indicator theme-unsaved-indicator--soft" data-theme-inline-dirty hidden>Unsaved changes</span>
+          <span class="portal-subtle" data-theme-save-state>All changes saved</span>
+        </div>
+      </div>
+
+      <section class="theme-preview" aria-label="Live global theme preview">
+        <div class="theme-preview__head">
+          <span class="card-kicker">Live Preview</span>
+          <h3 class="theme-preview__title">See the system update before you save</h3>
+          <p class="subtle">The preview uses the same CSS-variable theme engine that powers the full public website, dashboards, authentication views, cards, tables, forms, tabs, badges, alerts, and chart highlights.</p>
+        </div>
+
+        <div class="theme-preview-note">
+          Low-contrast text and button combinations are auto-balanced for readability, and hover, active, tint, border, and focus shades are generated from the saved theme.
+        </div>
+
+        <div class="theme-preview__shell">
+          <aside class="theme-preview__sidebar">
+            <div class="theme-preview__brand">
+              <span class="theme-preview__brand-mark" aria-hidden="true"></span>
+              <div>
+                <strong>{{ site_settings.website_name|default:'Wedding Studio' }}</strong>
+                <div class="portal-subtle">Sidebar + active navigation</div>
+              </div>
+            </div>
+
+            <nav class="theme-preview__menu" aria-label="Theme preview navigation">
+              <a class="is-active" href="javascript:void(0)">Dashboard</a>
+              <a href="javascript:void(0)">Bookings</a>
+              <a href="javascript:void(0)">Client Portal</a>
+              <a href="javascript:void(0)">Website</a>
+              <a href="javascript:void(0)">Settings</a>
+            </nav>
+          </aside>
+
+          <div class="theme-preview__canvas">
+            <div class="theme-preview__navbar">
+              <strong>Navbar / header preview</strong>
+              <div class="theme-preview__tabs">
+                <button class="product-tabs__trigger is-active" type="button">Overview</button>
+                <button class="product-tabs__trigger" type="button">Gallery</button>
+                <button class="product-tabs__trigger" type="button">Payments</button>
+              </div>
+            </div>
+
+            <div class="theme-preview__surface">
+              <div class="theme-preview__card">
+                <div class="theme-preview__toolbar">
+                  <span class="badge">Primary badge</span>
+                  <span class="portal-pill">Secondary badge</span>
+                  <a href="javascript:void(0)">Preview link</a>
+                </div>
+
+                <h3>Elegant wedding-brand friendly theme controls</h3>
+                <p class="portal-subtle">This card previews headings, body copy, buttons, links, chips, tabs, and card surfaces using the saved global design tokens.</p>
+
+                <div class="theme-preview__buttons">
+                  <button class="btn btn-primary" type="button">Primary Action</button>
+                  <button class="btn btn-secondary" type="button">Secondary Action</button>
+                  <button class="btn btn-outline" type="button">Outline</button>
+                  <button class="btn btn-danger" type="button">Danger</button>
+                </div>
+
+                <div class="theme-preview__status">
+                  <span class="badge badge-soft">Success</span>
+                  <span class="badge">Info</span>
+                  <span class="portal-pill portal-pill-alert">Warning</span>
+                </div>
+              </div>
+
+              <div class="theme-preview__stats">
+                <div class="theme-preview__metric">
+                  <span class="portal-subtle">Selected menu</span>
+                  <strong>Live</strong>
+                </div>
+                <div class="theme-preview__metric">
+                  <span class="portal-subtle">Chart highlight</span>
+                  <strong>82%</strong>
+                </div>
+                <div class="theme-preview__metric">
+                  <span class="portal-subtle">Focus state</span>
+                  <strong>Ready</strong>
+                </div>
+              </div>
+
+              <div class="theme-preview__card">
+                <div class="theme-preview__form">
+                  <div class="theme-preview__input is-focus">Focused input preview</div>
+                  <div class="theme-preview__input">Default input preview</div>
+                </div>
+              </div>
+
+              <div class="theme-preview__table">
+                <div class="theme-preview__table-row theme-preview__table-row--head">
+                  <span>Component</span>
+                  <span>Theme status</span>
+                </div>
+                <div class="theme-preview__table-row">
+                  <span>Cards</span>
+                  <span>Global surface + border</span>
+                </div>
+                <div class="theme-preview__table-row">
+                  <span>Forms</span>
+                  <span>Input background, border, and focus</span>
+                </div>
+                <div class="theme-preview__table-row">
+                  <span>Navigation</span>
+                  <span>Sidebar, navbar, footer, active item</span>
+                </div>
+              </div>
+
+              <div class="theme-preview__footer">
+                Footer preview with automatic text contrast and decorative accent balance.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {% for section in theme_sections %}
+        <section class="theme-section-card">
+          <div class="theme-section-card__head">
+            <span class="card-kicker">{{ section.title }}</span>
+            <h3>{{ section.title }}</h3>
+            <p class="subtle">{{ section.description }}</p>
+          </div>
+
+          <div class="theme-control-grid">
+            {% for field in section.fields %}
+              {% if section.kind == 'color' %}
+                <div class="theme-color-control" data-theme-control="{{ field.name }}">
+                  <div class="theme-color-control__head">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    <div class="theme-color-control__meta">
+                      <span class="theme-color-control__swatch" data-theme-swatch="{{ field.name }}" style="background: {{ field.value }}"></span>
+                      <strong data-theme-value="{{ field.name }}">{{ field.value }}</strong>
+                    </div>
+                  </div>
+                  <div class="theme-color-control__inputs">
+                    {{ field }}
+                    <input
+                      class="theme-color-control__hex"
+                      type="text"
+                      value="{{ field.value }}"
+                      data-theme-hex-proxy="{{ field.name }}"
+                      aria-label="{{ field.label }} hex value"
+                    >
+                  </div>
+                  {% if field.help_text %}<div class="field-help">{{ field.help_text }}</div>{% endif %}
+                  {% if field.errors %}<div class="field-error">{{ field.errors|join:', ' }}</div>{% endif %}
+                </div>
+              {% else %}
+                {% include 'public/components/form_field.html' with field=field password_toggle=True %}
+              {% endif %}
+            {% endfor %}
+          </div>
+        </section>
+      {% endfor %}
+
+      <section class="theme-section-card">
+        <div class="theme-section-card__head">
+          <span class="card-kicker">Core Settings</span>
+          <h3>Existing website and layout settings</h3>
+          <p class="subtle">All current branding assets, copy, menus, watermark controls, SEO, and custom code settings remain intact.</p>
+        </div>
+
+        <div class="dashboard-field-grid">
+          {% for field in settings_form.non_theme_fields %}
+            {% include 'public/components/form_field.html' with field=field password_toggle=True %}
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="theme-section-card">
+        <div class="theme-section-card__head">
+          <span class="card-kicker">Contact Details</span>
+          <h3>Studio contact information</h3>
+        </div>
+
+        <div class="dashboard-field-grid">
+          {% for field in contact_form.visible_fields %}
+            {% include 'public/components/form_field.html' with field=field password_toggle=True %}
+          {% endfor %}
+        </div>
+      </section>
+
+      <div class="dashboard-sticky-actions">
+        <button
+          class="btn btn-primary"
+          type="submit"
+          name="action"
+          value="save_settings"
+          data-theme-submit
+          data-default-label="Save Theme & Settings"
+          data-loading-label="Saving theme..."
+        >
+          Save Theme & Settings
+        </button>
+        <button
+          class="btn btn-secondary"
+          type="submit"
+          name="action"
+          value="reset_theme"
+          formnovalidate
+          data-reset-theme-preview="true"
+          data-theme-submit
+          data-default-label="Reset To Default Theme"
+          data-loading-label="Resetting theme..."
+        >
+          Reset To Default Theme
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <aside class="theme-settings-sidebar">
+    <section class="theme-manager-card">
+      <div class="theme-manager-card__head">
+        <span class="card-kicker">Save Theme</span>
+        <h3>Save as custom theme</h3>
+        <p class="subtle">Store the current live preview as a reusable preset and load it again anytime.</p>
+      </div>
+
+      <form method="post" class="theme-manager-form" data-theme-preset-form>
+        {% csrf_token %}
+        {% for hidden in theme_preset_form.hidden_fields %}
+          {{ hidden }}
+        {% endfor %}
+        {% if theme_preset_form.non_field_errors %}
+          <div class="field-error field-error--block">{{ theme_preset_form.non_field_errors|join:', ' }}</div>
+        {% endif %}
+        {% for field in theme_preset_form.visible_fields %}
+          {% include 'public/components/form_field.html' with field=field password_toggle=False %}
+        {% endfor %}
+        <button
+          class="btn btn-primary"
+          type="submit"
+          name="action"
+          value="save_theme_preset"
+          data-theme-submit
+          data-default-label="Save Custom Theme"
+          data-loading-label="Saving preset..."
+        >
+          Save Custom Theme
+        </button>
+      </form>
+    </section>
+
+    <section class="theme-manager-card">
+      <div class="theme-manager-card__head">
+        <span class="card-kicker">Saved Themes</span>
+        <h3>Load a saved theme</h3>
+      </div>
+
+      <div class="theme-preset-list">
+        {% for preset in theme_presets %}
+          <article class="theme-preset-card">
+            <div class="theme-preset-card__meta">
+              <div class="theme-preset-card__title-row">
+                <strong>{{ preset.name }}</strong>
+                {% if preset.is_current %}<span class="badge badge-soft">Active</span>{% endif %}
+              </div>
+              {% if preset.description %}<span class="subtle">{{ preset.description }}</span>{% endif %}
+              <div class="theme-preset-card__swatches">
+                {% for color in preset.preview_palette %}
+                  <span class="theme-mini-swatch theme-mini-swatch--small" style="--theme-swatch: {{ color }}"></span>
+                {% endfor %}
+              </div>
+              <span class="subtle">Updated {{ preset.updated_at|date:"M j, Y g:i A" }}</span>
+            </div>
+            <div class="theme-preset-card__actions">
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="preset_id" value="{{ preset.id }}">
+                <button
+                  class="btn btn-outline btn-sm"
+                  type="submit"
+                  name="action"
+                  value="load_theme"
+                  data-theme-submit
+                  data-default-label="{% if preset.is_current %}Active Theme{% else %}Load Theme{% endif %}"
+                  data-loading-label="Loading theme..."
+                  {% if preset.is_current %}disabled{% endif %}
+                >
+                  {% if preset.is_current %}Active Theme{% else %}Load Theme{% endif %}
+                </button>
+              </form>
+            </div>
+          </article>
+        {% empty %}
+          <div class="empty-state">No custom themes saved yet.</div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="theme-manager-card">
+      <div class="theme-manager-card__head">
+        <span class="card-kicker">Import / Export</span>
+        <h3>Move theme settings safely</h3>
+        <p class="subtle">Export the current theme as JSON or import a previously saved theme payload.</p>
+      </div>
+
+      <div class="theme-manager-inline-actions">
+        <form method="post">
+          {% csrf_token %}
+          <button
+            class="btn btn-outline"
+            type="submit"
+            name="action"
+            value="export_theme"
+            data-theme-submit
+            data-default-label="Export Theme JSON"
+            data-loading-label="Preparing export..."
+          >
+            Export Theme JSON
+          </button>
+        </form>
+      </div>
+
+      <form method="post" class="theme-import-form">
+        {% csrf_token %}
+        {% for field in theme_import_form.visible_fields %}
+          {% include 'public/components/form_field.html' with field=field wide=True password_toggle=False %}
+        {% endfor %}
+        <button
+          class="btn btn-secondary"
+          type="submit"
+          name="action"
+          value="import_theme"
+          data-theme-submit
+          data-default-label="Import Theme"
+          data-loading-label="Importing theme..."
+        >
+          Import Theme
+        </button>
+      </form>
+    </section>
+
+    <section class="dashboard-section-card">
+      <div class="section-head">
+        <div>
+          <span class="card-kicker">Social Links</span>
+          <h3>Connected platforms</h3>
+        </div>
+        <a class="btn btn-outline" href="{% url 'studio:social_create' %}">Add Social Link</a>
+      </div>
+
+      <div class="portal-list">
+        {% for item in social_links %}
+          <div class="portal-list-item">
+            <div>
+              <strong>{{ item.platform }}</strong>
+              <div class="portal-subtle"><a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.url }}</a></div>
+            </div>
+            <div class="actions">
+              <a class="btn btn-sm btn-outline" href="{% url 'studio:social_edit' item.id %}">Edit</a>
+              <form method="post" action="{% url 'studio:social_delete' item.id %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+              </form>
+            </div>
+          </div>
+        {% empty %}
+          <div class="empty-state">No social links have been added yet.</div>
+        {% endfor %}
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}
+{% block extra_js %}
+  {{ block.super }}
+  <script src="{% static 'js/theme_settings_preview.js' %}"></script>
+{% endblock %}
